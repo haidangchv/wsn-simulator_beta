@@ -13,7 +13,6 @@ truyền nhận gói tin đa chặng, và được tách bạch rõ ràng giữa
 
 import os
 import sys
-import copy
 import json
 import time
 

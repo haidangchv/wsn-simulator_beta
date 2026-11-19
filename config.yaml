@@ -70,6 +70,10 @@ routing:
     # vẫn dùng relay overloaded để duy trì connectivity
     allow_overload_fallback: true
 
+    # Cơ chế dự phòng năng lượng mềm hai giai đoạn (Soft Reserve Fallback)
+    allow_low_energy_fallback: false
+    soft_energy_threshold_ratio: 0.02
+
     # Performance
     route_update_interval_rounds: 6
     candidate_routes_per_source: 6

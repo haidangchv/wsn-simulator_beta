@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 import math
-from math import ceil
 import time
 import networkx as nx
 

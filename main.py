@@ -1,4 +1,3 @@
-from math import degrees
 from collections import Counter
 from pathlib import Path
 from visualization.topology import (

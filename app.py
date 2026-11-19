@@ -3,7 +3,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 import yaml
 
@@ -633,6 +632,14 @@ if st.sidebar.button(
 
     new_config[
         "sensor"
+    ][
+        "energy_threshold_ratio"
+    ] = (
+        energy_threshold / 100
+    )
+
+    new_config[
+        "routing"
     ][
         "energy_threshold_ratio"
     ] = (

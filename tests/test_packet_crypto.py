@@ -1,6 +1,5 @@
 import pickle
 import unittest
-import numpy as np
 
 from data.packet_crypto import (
     PacketCrypto,

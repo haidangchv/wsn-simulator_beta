@@ -20,6 +20,7 @@ cfg_test = copy.deepcopy(cfg)
 cfg_test["sensor"]["initial_energy_j"] = 2.0
 cfg_test["sensor"]["transmission_range_m"] = 200
 cfg_test["sensor"]["energy_threshold_ratio"] = 0.20
+cfg_test["routing"]["energy_threshold_ratio"] = 0.20
 cfg_test["packet"]["payload_size_bytes"] = 128
 cfg_test["packet_crypto"]["enabled"] = False
 

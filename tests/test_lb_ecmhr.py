@@ -3,7 +3,7 @@ import unittest
 from core.network import WirelessSensorNetwork
 from core.sensor import SensorNode
 from core.sink import SinkNode
-from routing.lb_ecmhr import LBECMHRRouter, find_lb_ecmhr_route
+from routing.lb_ecmhr import LBECMHRRouter
 
 
 def create_sensor(
@@ -35,7 +35,7 @@ class LBECMHRRouterTest(
     def test_1_same_hop_prefers_lower_load(
         self
     ):
-        """
+        r"""
         Test 1:
                A (node 2, load=3.0)
              /   \

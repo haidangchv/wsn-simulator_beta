@@ -9,7 +9,6 @@ if hasattr(sys.stdout, "reconfigure"):
 import copy
 import yaml
 import json
-import pandas as pd
 from core.network import WirelessSensorNetwork
 from simulation.simulator import WSNSimulator
 from topology.deployment import deploy_sensors, create_sink
@@ -24,6 +23,7 @@ BASE_CONFIG = copy.deepcopy(base_cfg)
 BASE_CONFIG["sensor"]["initial_energy_j"] = 2.0
 BASE_CONFIG["sensor"]["transmission_range_m"] = 200
 BASE_CONFIG["sensor"]["energy_threshold_ratio"] = 0.20
+BASE_CONFIG["routing"]["energy_threshold_ratio"] = 0.20
 BASE_CONFIG["packet"]["payload_size_bytes"] = 128
 BASE_CONFIG["packet_crypto"]["enabled"] = False
 BASE_CONFIG["routing"]["algorithm"] = "lb_ecmhr"

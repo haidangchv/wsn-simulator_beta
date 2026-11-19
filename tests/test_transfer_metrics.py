@@ -1,7 +1,5 @@
 import unittest
 
-import networkx as nx
-
 from core.network import WirelessSensorNetwork
 from core.sensor import SensorNode
 from simulation.simulator import WSNSimulator

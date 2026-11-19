@@ -138,7 +138,7 @@ BIỂU ĐỒ ABLATION: SO SÁNH SỐ NÚT CHẾT VÀ NĂNG LƯỢNG TIÊU THỤ 
   5. Full LB-ECMHR |██████████████████████████████              | 256.19 J (Tiết kiệm nhất!)
 ```
 
-![Biểu đồ 6: So Sánh Tổng Hợp Ablation Study và Baseline Minimum-Hop](figures/fig6_ablation_comparison.png)
+![Biểu đồ 6: So Sánh Tổng Hợp Ablation Study và Baseline Minimum-Hop](figures/fig6_ablation_study.png)
 
 ---
 
