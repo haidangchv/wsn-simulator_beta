@@ -249,6 +249,145 @@ class TestPacketCrypto(unittest.TestCase):
             restored_metrics["crypto_encrypted_packets"]
         )
         self.assertEqual(restored_metrics["crypto_auth_failures"], 0)
+        self.assertEqual(restored_metrics["drop_crypto_auth"], 0)
+
+    def test_aad_tamper_detection(self):
+        """
+        6. Test 12-byte AAD binding: modifying associated_data must raise CryptoAuthenticationError.
+        """
+        source_id = 123
+        seq_num = 456
+        value = 28.75
+        aad = PacketCrypto.build_aad(source_id, seq_num)
+        self.assertEqual(len(aad), 12)
+
+        ciphertext = self.crypto.encrypt_float32(
+            source_id=source_id,
+            sequence_number=seq_num,
+            value=value,
+            associated_data=aad
+        )
+
+        # Valid AAD decrypts cleanly
+        recovered = self.crypto.decrypt_float32(
+            source_id=source_id,
+            sequence_number=seq_num,
+            ciphertext=ciphertext,
+            associated_data=aad
+        )
+        self.assertAlmostEqual(recovered, value, places=3)
+
+        # Tampered AAD (1 bit flipped) must fail authentication
+        tampered_aad = bytearray(aad)
+        tampered_aad[0] ^= 0x01
+        with self.assertRaises(CryptoAuthenticationError):
+            self.crypto.decrypt_float32(
+                source_id=source_id,
+                sequence_number=seq_num,
+                ciphertext=ciphertext,
+                associated_data=bytes(tampered_aad)
+            )
+
+        # Missing AAD must also fail authentication
+        with self.assertRaises(CryptoAuthenticationError):
+            self.crypto.decrypt_float32(
+                source_id=source_id,
+                sequence_number=seq_num,
+                ciphertext=ciphertext,
+                associated_data=None
+            )
+
+    def test_energy_accounting_splits_cpu_from_radio(self):
+        """
+        7. Verify total_energy_consumed_j == radio + basal + crypto_cpu (no double-counting).
+        """
+        import pytest
+
+        sensors = [
+            SensorNode(
+                node_id=1,
+                x=100.0,
+                y=100.0,
+                sensor_type="temperature",
+                initial_energy=20.0,
+                remaining_energy=20.0,
+                transmission_range=300.0
+            ),
+            SensorNode(
+                node_id=2,
+                x=200.0,
+                y=100.0,
+                sensor_type="temperature",
+                initial_energy=20.0,
+                remaining_energy=20.0,
+                transmission_range=300.0
+            ),
+        ]
+        sink = SinkNode(node_id="SINK", x=300.0, y=100.0)
+        net = WirelessSensorNetwork(sensors=sensors, sink=sink)
+        net.build_topology()
+
+        config = {
+            "network": {"width_m": 500, "height_m": 500, "num_sensors": 2, "random_seed": 42},
+            "sink": {"x": 300, "y": 100},
+            "energy": {
+                "e_elec_nj_per_bit": 50,
+                "eps_fs_pj_per_bit_m2": 10,
+                "eps_mp_pj_per_bit_m4": 0.0013,
+                "per_hop_delay_ms": 10,
+            },
+            "radio": {
+                "data_rate_bps": 250000,
+                "processing_delay_ms_per_hop": 1.0,
+                "propagation_speed_m_s": 300000000,
+            },
+            "sensor": {
+                "initial_energy_j": 20.0,
+                "transmission_range_m": 300,
+                "energy_threshold_ratio": 0.20,
+            },
+            "packet": {
+                "payload_size_bytes": 64,
+                "sampling_interval_seconds": 3600,
+            },
+            "simulation": {
+                "mode": "round_based",
+                "max_rounds": 10,
+                "time": {
+                    "start_datetime": "2026-01-01 00:00:00",
+                    "round_duration_minutes": 60,
+                },
+            },
+            "routing": {
+                "algorithm": "minimum_hop",
+                "energy_threshold_ratio": 0.20,
+            },
+            "environment": {"enabled": False},
+            "packet_crypto": {
+                "enabled": True,
+                "algorithm": "aes_ccm_128",
+                "tag_bytes": 8,
+                "header_bytes": 12,
+                "cpu_energy_nj_per_byte": 1.2,
+            },
+        }
+
+        sim = WSNSimulator(network=net, config=config)
+        for _ in range(5):
+            sim.run_round()
+
+        self.assertGreater(sim.crypto_cpu_energy_j, 0.0)
+        self.assertGreater(sim.radio_energy_consumed_j, 0.0)
+        self.assertEqual(
+            sim.total_energy_consumed_j,
+            pytest.approx(
+                sim.radio_energy_consumed_j
+                + sim.basal_energy_consumed_j
+                + sim.crypto_cpu_energy_j
+            )
+        )
+        self.assertIn("CRYPTO_AUTH_FAILED", sim.drop_reasons)
+        self.assertNotIn("CRYPTO_AUTH_FAILURES", sim.drop_reasons)
 
 
 if __name__ == "__main__":

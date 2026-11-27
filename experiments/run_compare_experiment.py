@@ -13,19 +13,15 @@ from experiments.compare_routing import compare_algorithms
 with open("config.yaml", "r", encoding="utf-8") as f:
     cfg = yaml.safe_load(f)
 
-# Cấu hình thử nghiệm theo đề tài:
+# Cấu hình thống nhất Cách 1 kế thừa trực tiếp từ config.yaml:
 # Area 2000x2000, 500 sensors, seed 42, Sink (1000, 1000)
-# Range = 200m, E0 = 2.0J, threshold = 0.20, packet = 128B
+# R = 250 m, E0 = 20.0 J, alpha = 0.20, payload = 64 B, idle_energy = 0.0 J
 cfg_test = copy.deepcopy(cfg)
-cfg_test["sensor"]["initial_energy_j"] = 2.0
-cfg_test["sensor"]["transmission_range_m"] = 200
-cfg_test["sensor"]["energy_threshold_ratio"] = 0.20
-cfg_test["routing"]["energy_threshold_ratio"] = 0.20
-cfg_test["packet"]["payload_size_bytes"] = 128
-cfg_test["packet_crypto"]["enabled"] = False
+cfg_test["packet_crypto"]["enabled"] = False  # Tắt crypto khi chỉ so sánh thuần túy định tuyến
 
-print("Đang chạy thực nghiệm so sánh Minimum-Hop và LB-ECMHR (100 rounds)...")
-df, history_data = compare_algorithms(cfg_test, rounds=100, return_history=True)
+rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+print(f"Đang chạy thực nghiệm so sánh Minimum-Hop và LB-ECMHR ({rounds} rounds, cấu hình config.yaml)...")
+df, history_data = compare_algorithms(cfg_test, rounds=rounds, return_history=True)
 
 print("\n" + "=" * 60)
 print("       BẢNG KẾT QUẢ SO SÁNH ĐỊNH TUYẾN (100 ROUNDS)")

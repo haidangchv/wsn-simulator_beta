@@ -83,7 +83,7 @@ Bảng thông số tham khảo được sử dụng cho thiết kế và cần �
 | Chu kỳ mô phỏng | 1 round = 1 giờ |
 | Các mô hình đối chiếu | Minimum-Hop, EC-only (No LB), LB-ECMHR (Hard & Soft) |
 
-![Hình 1: Mô hình mạng WSN được sử dụng để thực nghiệm thuật toán định tuyến](figures/hinh1_wsn_topology.png)
+![Hình 1: Mô hình mạng WSN được sử dụng để thực nghiệm thuật toán định tuyến](figures/hinh_3_2_topology_500_nodes.png)
 *Hình 1. Mô hình mạng WSN được sử dụng để thực nghiệm thuật toán định tuyến.*
 
 #### Đặc tả và Giải thích kỹ thuật Hình 1:
@@ -1032,6 +1032,27 @@ Trong phiên bản trước, cấu hình `EC-only` mới chỉ đặt $\beta = \
   - Tiếp tục so sánh từ **Cấu hình 5 (`LB-ECMHR Hard`)** sang **Cấu hình 6 (`LB-ECMHR Soft`)** chứng minh vai trò quyết định của cơ chế dự phòng mềm hai giai đoạn: mở khóa có điều kiện vùng năng lượng dự phòng $[0.04\text{ J}, 0.40\text{ J}]$ giúp chuyển thêm **7,847 gói tin**, nâng tổng sản lượng lên **5.84 MiB (PDR 95.62%)** và kéo dài $\text{Func50}$ tới **Round 96** mà vẫn bảo toàn **0 nút chết**.
 - **Khung phải (Đóng góp của Hysteresis và Giảm biến thiên tải vành đai 1-hop):**
   - So sánh **Cấu hình 4 (`No Hysteresis` – 235 lần chuyển)** và **Cấu hình 5 (`LB-ECMHR Hard` – 194 lần chuyển)** chứng minh cơ chế trễ Hysteresis ($\gamma = 1.2 < \beta = 2.0$) giảm trực tiếp **17.4% hiện tượng rung giật trạng thái định tuyến (*Route Flapping*)**.
+
+---
+
+### 15.5. Kiểm chứng trên Cấu hình Thực tế Dài hạn (`config.yaml` — 10.000 Rounds, $E_0 = 20.0\text{ J}$, $R = 250\text{ m}$, $64\text{ B}$)
+
+Bên cạnh bộ 54 thực nghiệm đánh giá nhanh và phân tích độ nhạy ở khung thu gọn ($E_0 = 2.0\text{ J}$, $R = 200\text{ m}$, $128\text{ B}$), nghiên cứu tiến hành kiểm chứng trực tiếp trên **cấu hình chuẩn dài hạn của hệ thống (`config.yaml`)** với dung lượng pin thực tế $E_0 = 20.0\text{ J}$, bán kính truyền $R = 250\text{ m}$ (5.419 cạnh, 26 nút 1-hop quanh Sink), gói tin chuẩn $64\text{ bytes}$, $E_{basal} = 0.0\text{ J}$ trong khung **10.000 rounds** (`outputs/way1_report_metrics.json`):
+
+| Chỉ số hiệu năng (10.000 rounds, $E_0 = 20.0\text{ J}$, $R = 250\text{ m}$, 64 B) | Minimum-Hop | LB-ECMHR (Soft Fallback) | Mức cải thiện (LB-ECMHR vs MH) |
+| :--- | :---: | :---: | :---: |
+| **Vòng có nút chết đầu tiên (FND)** | Round 102 | **Round 1.215** | **+1.113 rounds (gấp 11,9×)** |
+| **Số nút chết sau 10.000 rounds** | 98 nút (19,6%) | **45 nút (9,0%)** | **-53 nút (-54,1%)** |
+| **Tổng gói tin giao thành công về Sink** | 659.774 gói | **689.367 gói** | **+29.593 gói (+4,5%)** |
+| **Tổng năng lượng tiêu thụ toàn mạng (J)** | 3.905,72 J | **3.813,61 J** | **-92,11 J (-2,4%)** |
+| **Hiệu suất năng lượng (bit/J)** | 86.489,7 bit/J | **92.551,7 bit/J** | **+6.062,0 bit/J (+7,0%)** |
+| **Số chặng (Hop) trung bình** | 4,35 hops | **4,23 hops** | **-0,12 hops (-2,8%)** |
+
+![Hình 21: Phân tích hiện tượng Energy Hole trên cấu hình dài hạn 20 J](figures/hinh_4_1_energy_hole_fixed.png)
+*Hình 21. Phân bố năng lượng còn lại theo khoảng cách tới Sink trên cấu hình thực tế $E_0 = 20.0\text{ J}, R = 250\text{ m}$ (FND: MH Round 102 vs LB-ECMHR Round 1.215).*
+
+![Hình 22: So sánh số gói tin sinh ra/nhận thành công và phân bố số Hop (10.000 rounds)](figures/hinh_4_10_packets_and_hops.png)
+*Hình 22. Diễn tiến số gói tin nhận thành công theo round và phân bố số bước nhảy (Hop) của hai giao thức trên cấu hình dài hạn 10.000 rounds.*
 
 ---
 

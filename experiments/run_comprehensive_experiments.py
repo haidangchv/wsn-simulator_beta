@@ -48,27 +48,13 @@ def get_base_config(seed=42):
 
     cfg_clean = copy.deepcopy(cfg)
     cfg_clean["network"]["random_seed"] = seed
-    cfg_clean["sensor"]["initial_energy_j"] = 2.0
-    cfg_clean["sensor"]["transmission_range_m"] = 200
-    cfg_clean["sensor"]["energy_threshold_ratio"] = 0.20
-    cfg_clean["routing"]["energy_threshold_ratio"] = 0.20
-    cfg_clean["packet"]["payload_size_bytes"] = 128
+    # Kế thừa trực tiếp E0 = 20.0 J, R = 250 m, payload = 64 B, alpha = 0.20, idle = 0.0 J từ config.yaml
     cfg_clean["packet_crypto"]["enabled"] = False
     cfg_clean["environment"]["enabled"] = False  # Đánh giá thuần túy mạng / định tuyến
     cfg_clean["routing"]["algorithm"] = "lb_ecmhr"
-    cfg_clean["routing"]["lb_ecmhr"] = {
-        "load_window_rounds": 24,
-        "overload_factor": 2.0,
-        "recovery_factor": 1.2,
-        "max_extra_hops": 1,
-        "allow_overload_fallback": True,
-        "route_update_interval_rounds": 1,
-        "hysteresis_enabled": True,
-        "load_balancing_enabled": True,
-        "allow_low_energy_fallback": False,
-        "soft_energy_threshold_ratio": 0.02,
-        "candidate_routes_per_source": 6
-    }
+    cfg_clean["routing"]["lb_ecmhr"].setdefault("route_update_interval_rounds", 1)
+    cfg_clean["routing"]["lb_ecmhr"].setdefault("hysteresis_enabled", True)
+    cfg_clean["routing"]["lb_ecmhr"].setdefault("load_balancing_enabled", True)
     return cfg_clean
 
 

@@ -138,7 +138,7 @@ class WSNSimulator:
             "NO_ROUTE_PHYSICAL_PARTITION": 0,
             "TX_ENERGY_INSUFFICIENT": 0,
             "RX_ENERGY_INSUFFICIENT": 0,
-            "CRYPTO_AUTH_FAILURES": 0
+            "CRYPTO_AUTH_FAILED": 0
         }
 
         self.generated_bytes = 0
@@ -544,10 +544,15 @@ class WSNSimulator:
             else:
                 val_to_enc = 0.0
 
+            aad = self.packet_crypto.build_aad(
+                source_id=source_id,
+                sequence_number=packet.sequence_number
+            )
             ciphertext = self.packet_crypto.encrypt_float32(
                 source_id=source_id,
                 sequence_number=packet.sequence_number,
-                value=val_to_enc
+                value=val_to_enc,
+                associated_data=aad
             )
             enc_time_ms = (time.perf_counter() - enc_start) * 1000.0
 
@@ -571,8 +576,7 @@ class WSNSimulator:
                 len(ciphertext)
                 * self.crypto_cpu_energy_nj_per_byte
             ) * 1e-9
-            self.crypto_cpu_energy_j += cpu_energy
-            self._consume_sensor_energy(source_id, cpu_energy)
+            self._consume_sensor_energy(source_id, cpu_energy, category="cpu")
 
         sensor.generated_packets += 1
 
@@ -599,7 +603,8 @@ class WSNSimulator:
         self,
         sensor_id: int,
         amount_j: float,
-        is_basal: bool = False
+        is_basal: bool = False,
+        category: str | None = None
     ) -> float:
 
         sensor = self.sensor_map[
@@ -623,7 +628,9 @@ class WSNSimulator:
         self.total_energy_consumed_j += (
             actual_consumed
         )
-        if is_basal:
+        if category == "cpu":
+            self.crypto_cpu_energy_j += actual_consumed
+        elif is_basal or category == "basal":
             self.basal_energy_consumed_j += actual_consumed
         else:
             self.radio_energy_consumed_j += actual_consumed
@@ -951,10 +958,15 @@ class WSNSimulator:
             dec_start = time.perf_counter()
             try:
                 if packet.ciphertext is not None:
+                    aad = self.packet_crypto.build_aad(
+                        source_id=packet.source_id,
+                        sequence_number=packet.sequence_number
+                    )
                     decrypted_val = self.packet_crypto.decrypt_float32(
                         source_id=packet.source_id,
                         sequence_number=packet.sequence_number,
-                        ciphertext=packet.ciphertext
+                        ciphertext=packet.ciphertext,
+                        associated_data=aad
                     )
                     packet.crypto_verified = True
                     packet.measurement_value = decrypted_val
@@ -969,7 +981,7 @@ class WSNSimulator:
                 packet.dropped_reason = "CRYPTO_AUTH_FAILED"
                 self.crypto_auth_failures += 1
                 self.dropped_packets += 1
-                self.drop_reasons["CRYPTO_AUTH_FAILURES"] += 1
+                self.drop_reasons["CRYPTO_AUTH_FAILED"] += 1
 
                 return TransmissionResult(
                     packet=packet,
@@ -2285,7 +2297,7 @@ class WSNSimulator:
 
             "drop_crypto_auth":
                 self.drop_reasons[
-                    "CRYPTO_AUTH_FAILURES"
+                    "CRYPTO_AUTH_FAILED"
                 ],
 
             "detour_route_count":

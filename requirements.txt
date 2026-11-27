@@ -1,0 +1,9 @@
+cryptography
+matplotlib
+networkx
+numpy
+pandas
+plotly
+streamlit
+PyYAML
+pytest

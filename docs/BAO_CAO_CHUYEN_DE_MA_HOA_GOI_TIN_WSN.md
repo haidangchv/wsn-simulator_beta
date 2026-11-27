@@ -257,7 +257,7 @@ Năng lượng tính toán này **nhỏ hơn hàng trăm lần** so với năng 
 ## 7. Kết quả kiểm thử và Benchmark độc lập
 
 ### 7.1. Kết quả kiểm thử tự động (Unit Tests)
-Module mã hóa đã vượt qua toàn bộ 5 bài kiểm thử độc lập (`tests/test_packet_crypto.py`):
+Module mã hóa đã vượt qua toàn bộ 7 bài kiểm thử độc lập (`tests/test_packet_crypto.py`):
 
 | STT | Bài kiểm thử | Mục đích kiểm tra | Kết quả |
 | :---: | :--- | :--- | :---: |
@@ -266,8 +266,10 @@ Module mã hóa đã vượt qua toàn bộ 5 bài kiểm thử độc lập (`t
 | **3** | `test_nonce_uniqueness` | Đảm bảo không trùng Nonce qua 1.000 mẫu liên tiếp | **ĐẠT (PASSED)** |
 | **4** | `test_checkpoint_serialization` | Khôi phục khóa bí mật và cipher sau pickle/unpickle | **ĐẠT (PASSED)** |
 | **5** | `test_simulator_crypto_integration`| Tích hợp hoàn chỉnh vòng lặp mô phỏng và Checkpoint Save/Restore | **ĐẠT (PASSED)** |
+| **6** | `test_aad_tamper_detection` | Xác nhận 12-byte AAD (`build_aad`) chặn giả mạo Header bất biến | **ĐẠT (PASSED)** |
+| **7** | `test_energy_accounting_splits_cpu_from_radio` | Xác nhận tách bạch năng lượng CPU mã hóa khỏi năng lượng Radio | **ĐẠT (PASSED)** |
 
-*Toàn bộ test suite của dự án (75 bài tests) đạt tỷ lệ vượt qua 100%.*
+*Toàn bộ test suite của dự án (77 bài tests trên 16 tệp) đạt tỷ lệ vượt qua 100%.*
 
 ### 7.2. Kết quả Benchmark tốc độ CPU
 Thực hiện đo đạc độc lập trên 10.000 gói tin (`scripts/benchmark_packet_crypto.py`):
@@ -307,16 +309,8 @@ Thực hiện đo đạc độc lập trên 10.000 gói tin (`scripts/benchmark_
 | **Số gói tin giải mã thất bại** | Không áp dụng | **0 packet** | 0 | 100% gói tin xác thực hợp lệ |
 | **Thời gian chạy mô phỏng (Wall-clock)**| 5.48 s | 5.94 s | +0.46 s (+8.4%) | Overhead tính toán rất nhỏ |
 
-```
-BIỂU ĐỒ 2: SO SÁNH NĂNG LƯỢNG TIÊU THỤ VÀ ĐỘ TRỄ TRUNG BÌNH (50 ROUNDS)
-  [Năng lượng tiêu thụ toàn mạng]
-  Plaintext    |████████████████████████████████████████    | 150.19 J
-  AES-128-CCM  |████████████████████████████████████████████| 168.96 J (+12.5%)
-
-  [Độ trễ truyền dữ liệu đầu cuối E2E]
-  Plaintext    |██████████████████████████████████          | 12.22 ms
-  AES-128-CCM  |██████████████████████████████████████      | 13.26 ms (+1.04 ms)
-```
+![Hình 4: Chi phí kích thước gói tin và đối chứng thực nghiệm AES-128-CCM-8](figures/chart_crypto_overhead.png)
+*Hình 4. (a) Tỷ lệ tăng kích thước gói tin theo độ dài Payload; (b) Đối chứng thực nghiệm Năng lượng tiêu thụ, Độ trễ đầu-cuối và PDR giữa Plaintext và AES-128-CCM-8 trên mạng 500 nút.*
 
 ### Phân tích kết quả thực nghiệm:
 1. **Về độ tin cậy và tính toàn vẹn:** PDR đạt 100% trên cả hai kịch bản; 25.000 gói tin mã hóa được Sink giải mã và xác thực toàn vẹn thành công 100%, không phát sinh lỗi tag hay giải mã sai lệch.
@@ -331,7 +325,7 @@ BIỂU ĐỒ 2: SO SÁNH NĂNG LƯỢNG TIÊU THỤ VÀ ĐỘ TRỄ TRUNG BÌNH 
 Đối với các thực nghiệm mô phỏng WSN dài ngày (hàng nghìn rounds), hệ thống tích hợp cơ chế Checkpoint lưu trạng thái vào file nén `.wsnchk.gz` với các đặc tính:
 1. **Pickle-safe Cryptography:** Đối tượng `PacketCrypto` được thiết kế với phương thức `__getstate__` và `__setstate__` chuyên biệt. Khóa bí mật được lưu dưới dạng chuỗi `bytes` nguyên bản, tránh lỗi con trỏ OpenSSL C-extension khi serialize.
 2. **Bảo toàn bộ đếm Nonce:** Các bộ đếm số thứ tự `sequence_numbers` của từng sensor được bảo toàn chính xác. Khi khôi phục checkpoint ở round $N$, các gói tin ở round $N+1$ tiếp tục tăng sequence number hợp lệ, triệt tiêu nguy cơ trùng lặp Nonce (Nonce Reuse Attack).
-3. **Tính toàn vẹn của Checkpoint:** File checkpoint được bảo vệ bằng mã băm SHA-256 để phát hiện hỏng hóc hoặc can thiệp trước khi khôi phục.
+3. **Tính toàn vẹn của Checkpoint (Kiểm tra SHA-256 trước khi giải tuần tự):** File checkpoint sử dụng khung nhị phân thuần `b"WSNCHK01"` (8B magic) + `SHA-256 digest` (32B) + `raw_payload` bên trong luồng nén Gzip. Hàm `restore_checkpoint_bytes()` đối chiếu magic header và mã băm SHA-256 **trước khi** gọi `pickle.loads()`, ngăn chặn tuyệt đối việc giải tuần tự dữ liệu bị hỏng hoặc bị giả mạo.
 
 ---
 

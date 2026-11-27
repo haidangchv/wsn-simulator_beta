@@ -114,9 +114,18 @@ class CheckpointDeterminismTest(unittest.TestCase):
             len(restored.environment_collector.received_records)
         )
 
-        # 7. Simulation history comparison
+        # 7. Simulation history comparison (excluding wall-clock perf_counter timing fields)
+        wall_clock_keys = {
+            "average_delay_ms",
+            "full_conn_avg_delay_ms",
+            "crypto_avg_enc_time_ms",
+            "crypto_avg_dec_time_ms",
+        }
         self.assertEqual(len(sim_a.history), len(restored.history))
-        self.assertEqual(sim_a.history, restored.history)
+        for hist_a, hist_b in zip(sim_a.history, restored.history):
+            det_a = {k: v for k, v in hist_a.items() if k not in wall_clock_keys}
+            det_b = {k: v for k, v in hist_b.items() if k not in wall_clock_keys}
+            self.assertEqual(det_a, det_b)
 
     def test_validate_boundary_prevents_mid_round_save(self):
         sim = self._build_sim(self.config_a)
@@ -125,6 +134,11 @@ class CheckpointDeterminismTest(unittest.TestCase):
             create_checkpoint_bytes(sim, self.config_a)
 
     def test_tampered_checkpoint_rejected(self):
+        import gzip
+        import io
+        from unittest.mock import patch
+        from simulation.checkpoint import CHECKPOINT_FRAME_MAGIC
+
         sim = self._build_sim(self.config_a)
         sim.run_round()
         chk_bytes = create_checkpoint_bytes(sim, self.config_a)
@@ -135,13 +149,23 @@ class CheckpointDeterminismTest(unittest.TestCase):
         with self.assertRaises(CheckpointError):
             restore_checkpoint_bytes(bytes(corrupted))
 
-        # 2. Tampered SHA256 payload mismatch
-        import io, gzip, pickle
-        buffer = io.BytesIO()
-        with gzip.GzipFile(fileobj=buffer, mode="wb") as gz:
-            pickle.dump({"sha256": "0" * 64, "payload": b"tampered_payload"}, gz)
-        with self.assertRaises(CheckpointError):
-            restore_checkpoint_bytes(buffer.getvalue())
+        # 2. Invalid binary frame magic header rejected before unpickle
+        bad_magic_buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=bad_magic_buf, mode="wb") as gz:
+            gz.write(b"BADMAGIC" + b"\x00" * 32 + b"tampered_payload")
+        with patch("simulation.checkpoint.pickle.loads") as mock_loads:
+            with self.assertRaises(CheckpointError):
+                restore_checkpoint_bytes(bad_magic_buf.getvalue())
+            mock_loads.assert_not_called()
+
+        # 3. Valid magic but mismatched SHA-256 digest rejected BEFORE pickle.loads()
+        tampered_buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=tampered_buf, mode="wb") as gz:
+            gz.write(CHECKPOINT_FRAME_MAGIC + b"\x00" * 32 + b"tampered_payload")
+        with patch("simulation.checkpoint.pickle.loads") as mock_loads:
+            with self.assertRaises(CheckpointError):
+                restore_checkpoint_bytes(tampered_buf.getvalue())
+            mock_loads.assert_not_called()
 
     def test_auto_checkpoint_rotation(self):
         temp_dir = Path(tempfile.mkdtemp())

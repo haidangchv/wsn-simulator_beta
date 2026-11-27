@@ -28,9 +28,11 @@ from topology.deployment import deploy_sensors, create_sink
 from experiments.run_comprehensive_experiments import get_base_config
 
 
-def run_lnd_for_model(label: str, algo: str, lb_overrides: dict, basal_j: float = 0.002, max_rounds: int = 1200):
+def run_lnd_for_model(label: str, algo: str, lb_overrides: dict, basal_j: float | None = None, max_rounds: int = 10000):
     t0 = time.time()
     cfg = get_base_config(seed=42)
+    if basal_j is None:
+        basal_j = float(cfg.get("energy", {}).get("idle_energy_per_round_j", 0.0))
     cfg["energy"]["idle_energy_per_round_j"] = basal_j
     cfg["routing"]["algorithm"] = algo
     cfg["routing"]["lb_ecmhr"]["route_update_interval_rounds"] = 4
@@ -125,27 +127,27 @@ def main():
     print("  CHẠY THỰC NGHIỆM VÒNG ĐỜI TOÀN DIỆN TỚI KHI ĐẠT LND (100% NÚT CHẾT)")
     print("=" * 72)
 
-    minhop_res = run_lnd_for_model("Minimum-Hop", "minimum_hop", {}, basal_j=0.002, max_rounds=1200)
+    minhop_res = run_lnd_for_model("Minimum-Hop", "minimum_hop", {}, basal_j=0.0, max_rounds=10000)
     ec_only_res = run_lnd_for_model(
         "EC-only (Hard a=0.20)",
         "lb_ecmhr",
         {"load_balancing_enabled": False, "allow_low_energy_fallback": False, "max_extra_hops": 0},
-        basal_j=0.002,
-        max_rounds=1200
+        basal_j=0.0,
+        max_rounds=10000
     )
     lbecmhr_res = run_lnd_for_model(
         "LB-ECMHR (Hard a=0.20)",
         "lb_ecmhr",
         {"load_balancing_enabled": True, "allow_low_energy_fallback": False, "max_extra_hops": 1},
-        basal_j=0.002,
-        max_rounds=1200
+        basal_j=0.0,
+        max_rounds=10000
     )
     lbecmhr_soft_res = run_lnd_for_model(
         "LB-ECMHR (Soft a=0.20->0.02)",
         "lb_ecmhr",
         {"load_balancing_enabled": True, "allow_low_energy_fallback": True, "soft_energy_threshold_ratio": 0.02, "max_extra_hops": 1},
-        basal_j=0.002,
-        max_rounds=1200
+        basal_j=0.0,
+        max_rounds=10000
     )
 
     out_dir = os.path.join(ROOT_DIR, "outputs")

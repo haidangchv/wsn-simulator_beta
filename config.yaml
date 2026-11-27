@@ -1,6 +1,6 @@
 project:
   name: "WSN Simulator"
-  version: "0.1.0"
+  version: "0.6.0"
 
 network:
   width_m: 2000
@@ -17,6 +17,9 @@ energy:
   eps_fs_pj_per_bit_m2: 10
   eps_mp_pj_per_bit_m4: 0.0013
   per_hop_delay_ms: 10
+  # Giả định chuẩn First-Order Radio Model (Heinzelman): bỏ qua năng lượng ngủ sâu / nền
+  idle_energy_per_round_j: 0.0
+  beacon_energy_per_round_j: 0.0
 
 radio:
   data_rate_bps: 250000
@@ -29,7 +32,7 @@ radio:
 sensor:
   initial_energy_j: 20.0
   transmission_range_m: 250
-  energy_threshold_ratio: 0.15
+  energy_threshold_ratio: 0.20
 
 packet:
   payload_size_bytes: 64
@@ -48,19 +51,19 @@ simulation:
 routing:
   algorithm: "lb_ecmhr"
 
-  energy_threshold_ratio: 0.15
+  energy_threshold_ratio: 0.20
 
   lb_ecmhr:
     # Tải relay được tính trên bao nhiêu round gần nhất
-    load_window_rounds: 10
+    load_window_rounds: 24
 
-    # Relay có tải >= 1.5 lần mức trung bình
+    # Relay có tải >= 2.0 lần mức trung bình
     # được xem là overloaded
-    overload_factor: 1.5
+    overload_factor: 2.0
 
     # Relay overloaded chỉ được phục hồi khi
-    # tải giảm xuống <= 1.1 lần trung bình
-    recovery_factor: 1.1
+    # tải giảm xuống <= 1.2 lần trung bình
+    recovery_factor: 1.2
 
     # Cho phép đi vòng tối đa 1 hop
     # để tránh hotspot
@@ -71,7 +74,7 @@ routing:
     allow_overload_fallback: true
 
     # Cơ chế dự phòng năng lượng mềm hai giai đoạn (Soft Reserve Fallback)
-    allow_low_energy_fallback: false
+    allow_low_energy_fallback: true
     soft_energy_threshold_ratio: 0.02
 
     # Performance
@@ -138,12 +141,13 @@ environment:
 
     minimum_indicators_for_elqi: 3
 
+    # Trọng số quy đổi chuẩn từ EPI (Bảng 6 báo cáo, tổng = 1.000)
     weights:
-      temperature: 0.20
-      humidity: 0.15
-      pm25: 0.30
-      wind: 0.10
-      water_quality: 0.25
+      temperature: 0.444
+      humidity: 0.081
+      pm25: 0.252
+      wind: 0.090
+      water_quality: 0.133
 
     scoring:
 
@@ -229,7 +233,7 @@ checkpoint:
   keep_last: 3
 
 packet_crypto:
-  enabled: false
+  enabled: true
   algorithm: "aes_ccm_128"
   tag_bytes: 8
   header_bytes: 12

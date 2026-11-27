@@ -71,8 +71,8 @@ Mỗi giá trị ước lượng $\hat{Z}_k$ tại phân khu được quy đổi
 
 Khi một phân khu có đủ ít nhất $M_{\min} = 3/5$ loại chỉ số hợp lệ, **Chỉ số Chất lượng Môi trường Sống (ELQI)** được tính theo trung bình có trọng số chuẩn hóa:
 $$\text{ELQI}(z, t) = \frac{\sum_{k \in \mathcal{A}(z, t)} W_k \cdot S_k(z, t)}{\sum_{k \in \mathcal{A}(z, t)} W_k}$$
-với bộ trọng số ưu tiên sức khỏe cộng đồng:
-$$W_{\text{pm25}} = 0.30, \quad W_{\text{water}} = 0.25, \quad W_{\text{temp}} = 0.20, \quad W_{\text{humidity}} = 0.15, \quad W_{\text{wind}} = 0.10 \quad \left(\sum W_k = 1.00\right)$$
+với bộ trọng số quy đổi chuẩn trực tiếp từ khung chỉ số hiệu suất môi trường **EPI (Bảng 6 báo cáo)**:
+$$W_{\text{temp}} = 0.444, \quad W_{\text{pm25}} = 0.252, \quad W_{\text{water}} = 0.133, \quad W_{\text{wind}} = 0.090, \quad W_{\text{humidity}} = 0.081 \quad \left(\sum W_k = 1.000\right)$$
 
 Phân loại chất lượng sống theo điểm ELQI:
 - **Rất tốt ($\ge 80$)** | **Tốt ($65 – 79.9$)** | **Trung bình ($50 – 64.9$)** | **Kém ($35 – 49.9$, Cảnh báo `WARNING`)** | **Rất kém ($< 35$, Báo động đỏ `CRITICAL`)**.

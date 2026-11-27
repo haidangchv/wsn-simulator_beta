@@ -82,6 +82,17 @@ class PacketCrypto:
         """
         return struct.pack(">IQB", source_id & 0xFFFFFFFF, sequence_number & 0xFFFFFFFFFFFFFFFF, 0)
 
+    @staticmethod
+    def build_aad(source_id: int, sequence_number: int) -> bytes:
+        """
+        Builds the 12-byte immutable packet header used as Associated Authenticated Data (AAD).
+        Format:
+          - source_id: 4 bytes (uint32, big-endian)
+          - sequence_number: 8 bytes (uint64, big-endian)
+        Total: 12 bytes.
+        """
+        return struct.pack(">IQ", source_id & 0xFFFFFFFF, sequence_number & 0xFFFFFFFFFFFFFFFF)
+
     def encrypt_bytes(
         self,
         source_id: int,

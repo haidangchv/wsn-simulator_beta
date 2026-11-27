@@ -17,14 +17,10 @@ from topology.deployment import deploy_sensors, create_sink
 with open("config.yaml", "r", encoding="utf-8") as f:
     base_cfg = yaml.safe_load(f)
 
-# Base simulation configuration for parametric analysis
-# E0 = 2.0 J, R = 200 m, 500 sensors, seed = 42, 100 rounds
+# Base simulation configuration kế thừa trực tiếp từ config.yaml (Cách 1):
+# E0 = 20.0 J, R = 250 m, payload = 64 B, alpha = 0.20, 500 sensors, seed = 42
 BASE_CONFIG = copy.deepcopy(base_cfg)
-BASE_CONFIG["sensor"]["initial_energy_j"] = 2.0
-BASE_CONFIG["sensor"]["transmission_range_m"] = 200
-BASE_CONFIG["sensor"]["energy_threshold_ratio"] = 0.20
-BASE_CONFIG["routing"]["energy_threshold_ratio"] = 0.20
-BASE_CONFIG["packet"]["payload_size_bytes"] = 128
+BASE_CONFIG["packet_crypto"]["enabled"] = False
 BASE_CONFIG["packet_crypto"]["enabled"] = False
 BASE_CONFIG["routing"]["algorithm"] = "lb_ecmhr"
 BASE_CONFIG["routing"]["lb_ecmhr"] = {

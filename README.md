@@ -20,7 +20,7 @@ Includes an interactive **Streamlit** dashboard with **Plotly WebGL** topology v
 - **First-Order Radio Energy Model (Heinzelman Model)**:
   - Free-space ($\epsilon_{fs}$) and multipath fading ($\epsilon_{mp}$) propagation models with threshold distance $d_0 = \sqrt{\epsilon_{fs} / \epsilon_{mp}}$.
   - Tracks transmission ($E_{TX}$) and reception ($E_{RX}$) energy per packet across each individual hop.
-  - Dynamic battery depletion and state transitions: `ALIVE`, `LOW_ENERGY` (threshold $\le 15\%$), and `DEAD` ($E \le 0$).
+  - Dynamic battery depletion and state transitions: `ALIVE`, `LOW_ENERGY` (threshold $\le 20\%$), and `DEAD` ($E \le 0$).
 - **Lightweight Packet Encryption (AES-128-CCM-8)**:
   - **End-to-End Security**: Sensor nodes encrypt measurements with AES-128-CCM and generate an 8-byte authentication tag; the Sink node decrypts and verifies integrity before data ingestion.
   - **Transparent Relay Forwarding**: Intermediate relays perform pure forwarding without per-hop decryption/re-encryption, eliminating cryptographic delay and CPU battery drain at relays.
@@ -89,7 +89,7 @@ wsn-simulator/
 ├── docs/                           # Technical documentation
 │   └── README_PACKET_CRYPTO.md     # Detailed specification of AES-128-CCM-8
 │
-└── tests/                          # Automated unit test suite (75 tests passed)
+└── tests/                          # Automated unit test suite (16 test files)
     ├── test_deployment.py          # Deployment tests
     ├── test_neighbor_graph.py      # Topology & neighbor graph tests
     ├── test_minimum_hop.py         # Minimum-hop routing tests
@@ -127,7 +127,7 @@ energy:
 sensor:
   initial_energy_j: 20.0        # Battery capacity (Joules)
   transmission_range_m: 250      # Communication radius (m)
-  energy_threshold_ratio: 0.15   # 15% threshold for LOW_ENERGY state
+  energy_threshold_ratio: 0.20   # 20% threshold for LOW_ENERGY state
 
 packet:
   payload_size_bytes: 64        # Base payload size (bytes)
@@ -135,11 +135,14 @@ packet:
 
 routing:
   algorithm: "lb_ecmhr"         # "minimum_hop" or "lb_ecmhr"
+  energy_threshold_ratio: 0.20
   lb_ecmhr:
-    load_window_rounds: 10
-    overload_factor: 1.5
-    recovery_factor: 1.1
+    load_window_rounds: 24
+    overload_factor: 2.0
+    recovery_factor: 1.2
     max_extra_hops: 1
+    allow_low_energy_fallback: true
+    soft_energy_threshold_ratio: 0.02
 
 packet_crypto:
   enabled: true                 # Toggle lightweight AES-128-CCM encryption
@@ -197,7 +200,7 @@ Open your browser at `http://localhost:8501` to access:
 ```bash
 pytest
 ```
-Currently passes **75 automated unit tests** across 10 test suites with 100% success rate:
+Currently passes **77 automated unit tests** across **16 test files** in `tests/` with 100% success rate:
 - Deployment & Neighbor Graph tests
 - Minimum-Hop & LB-ECMHR routing tests
 - Radio energy model tests

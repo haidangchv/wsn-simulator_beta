@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 import gzip
 import hashlib
+import hmac
 import io
 from pathlib import Path
 import pickle
@@ -13,6 +14,8 @@ import numpy as np
 
 
 CHECKPOINT_MAGIC = "WSN_SIMULATOR_CHECKPOINT"
+CHECKPOINT_FRAME_MAGIC = b"WSNCHK01"
+CHECKPOINT_DIGEST_SIZE = 32
 
 # Tăng số này nếu sau này thay đổi cấu trúc checkpoint.
 CHECKPOINT_SCHEMA_VERSION = 1
@@ -22,8 +25,8 @@ class CheckpointError(Exception):
     pass
 
 
-def _payload_hash(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def _payload_digest(data: bytes) -> bytes:
+    return hashlib.sha256(data).digest()
 
 
 def validate_checkpoint_boundary(
@@ -97,15 +100,7 @@ def create_checkpoint_bytes(
         protocol=pickle.HIGHEST_PROTOCOL
     )
 
-    wrapper = {
-        "sha256":
-            _payload_hash(
-                raw_payload
-            ),
-
-        "payload":
-            raw_payload
-    }
+    digest = _payload_digest(raw_payload)
 
     buffer = io.BytesIO()
 
@@ -114,12 +109,9 @@ def create_checkpoint_bytes(
         mode="wb",
         compresslevel=6
     ) as gz:
-
-        pickle.dump(
-            wrapper,
-            gz,
-            protocol=pickle.HIGHEST_PROTOCOL
-        )
+        gz.write(CHECKPOINT_FRAME_MAGIC)
+        gz.write(digest)
+        gz.write(raw_payload)
 
     return buffer.getvalue()
 
@@ -129,8 +121,8 @@ def restore_checkpoint_bytes(
 ) -> dict[str, Any]:
     """
     Khôi phục checkpoint từ chuỗi bytes.
-    Kiểm tra tính toàn vẹn (integrity), magic header, version,
-    và khôi phục RNG state.
+    Kiểm tra magic header và tính toàn vẹn SHA-256 TRƯỚC KHI giải tuần tự pickle,
+    sau đó xác nhận schema version và khôi phục RNG state.
     """
     try:
         buffer = io.BytesIO(
@@ -141,50 +133,29 @@ def restore_checkpoint_bytes(
             fileobj=buffer,
             mode="rb"
         ) as gz:
-
-            wrapper = pickle.load(
-                gz
-            )
+            frame = gz.read()
 
     except Exception as exc:
         raise CheckpointError(
             "Không thể đọc checkpoint."
         ) from exc
 
+    header_len = len(CHECKPOINT_FRAME_MAGIC) + CHECKPOINT_DIGEST_SIZE
     if (
-        not isinstance(
-            wrapper,
-            dict
-        )
-        or
-        "payload"
-        not in wrapper
+        len(frame) < header_len
+        or frame[:len(CHECKPOINT_FRAME_MAGIC)] != CHECKPOINT_FRAME_MAGIC
     ):
         raise CheckpointError(
-            "Checkpoint không hợp lệ."
+            "Checkpoint không hợp lệ (sai magic header)."
         )
 
-    raw_payload = (
-        wrapper["payload"]
-    )
+    expected_digest = frame[
+        len(CHECKPOINT_FRAME_MAGIC):header_len
+    ]
+    raw_payload = frame[header_len:]
+    actual_digest = _payload_digest(raw_payload)
 
-    expected_hash = (
-        wrapper.get(
-            "sha256"
-        )
-    )
-
-    actual_hash = (
-        _payload_hash(
-            raw_payload
-        )
-    )
-
-    if (
-        expected_hash
-        !=
-        actual_hash
-    ):
+    if not hmac.compare_digest(expected_digest, actual_digest):
         raise CheckpointError(
             "Checkpoint bị lỗi hoặc đã bị thay đổi (SHA256 mismatch)."
         )
@@ -198,6 +169,11 @@ def restore_checkpoint_bytes(
         raise CheckpointError(
             "Không thể khôi phục trạng thái mô phỏng."
         ) from exc
+
+    if not isinstance(checkpoint, dict):
+        raise CheckpointError(
+            "Checkpoint không hợp lệ."
+        )
 
     if (
         checkpoint.get(

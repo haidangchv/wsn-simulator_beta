@@ -25,7 +25,7 @@
    - Triển khai mạng gồm $N = 500$ nút cảm biến phân bố trên vùng $2000 \times 2000\text{ m}$, nút `SINK` đặt tại tâm $(1000, 1000)$, bán kính truyền thông $R = 200\text{ m}$, năng lượng khởi tạo $E_0 = 2.0\text{ J/node}$.
    - Trong mô hình thu thập dữ liệu tập trung (*Many-to-One*), toàn bộ lưu lượng từ 500 nút đều hội tụ về **14 nút cảm biến nằm trong vành đai 1-hop quanh Sink ($d \le 200\text{ m}$)**, gây ra nguy cơ cạn kiệt pin cục bộ nếu chỉ đi theo đường ngắn nhất.
 
-![Hình 1: Không gian triển khai mạng WSN 500 nút](figures/hinh1_wsn_topology.png)
+![Hình 1: Không gian triển khai mạng WSN 500 nút](figures/hinh_3_2_topology_500_nodes.png)
 *Hình 1. Không gian triển khai mạng WSN 500 nút cảm biến (Seed 42) và nút trung tâm Sink tại tọa độ (1000, 1000).*
 
 2. **Các cơ chế cốt lõi của LB-ECMHR đã cài đặt trong bộ mô phỏng:**
@@ -117,8 +117,8 @@
    - Kết hợp **trường tiềm ẩn Gaussian 2D** (mô phỏng khu công nghiệp tại $(1560, 1360)$, trục giao thông tại $(600, 840)$, đảo nhiệt đô thị tại $(1400, 660)$ và vùng cây xanh tại $(800, 1500)$) với **chu kỳ ngày-đêm 24h**, **đỉnh giao thông sáng/chiều (08h & 18h)**, **đợt ô nhiễm giữa tuần (*Pollution Episode*)** và **quá trình tự hồi quy bậc nhất $\text{AR}(1)$ ($\rho = 0.72$)**.
 2. **Nội suy Không gian IDW, Phân vùng quản lý và Chỉ số ELQI (`environment/`):**
    - Quy hoạch vùng $2000 \times 2000\text{ m}$ thành **100 phân khu (`Z001` – `Z100`, mỗi ô $200 \times 200\text{ m}$)** và lưới bản đồ nhiệt $70 \times 70$ bằng nội suy **IDW (Inverse Distance Weighting, bậc $p = 2.0$)** từ các bản tin tươi (tuổi dữ liệu $\le 6\text{ giờ}$).
-   - Tính **Chỉ số Chất lượng Môi trường Sống (`ELQI`)** theo trọng số:
-     $$\text{ELQI} = 0.30\,S_{\text{pm25}} + 0.25\,S_{\text{water}} + 0.20\,S_{\text{temp}} + 0.15\,S_{\text{humidity}} + 0.10\,S_{\text{wind}}$$
+   - Tính **Chỉ số Chất lượng Môi trường Sống (`ELQI`)** theo bộ trọng số quy đổi từ khung EPI:
+     $$\text{ELQI} = 0.444\,S_{\text{temp}} + 0.252\,S_{\text{pm25}} + 0.133\,S_{\text{water}} + 0.090\,S_{\text{wind}} + 0.081\,S_{\text{humidity}}$$
    - Tính **Độ tin cậy dữ liệu phân khu (`Confidence Score`)** kết hợp 50% độ phủ không gian ($R_{sup} = 450\text{ m}$), 25% độ tươi dữ liệu ($\Delta r_{fresh} = 6\text{h}$) và 25% tỷ lệ giao gói thành công. Nếu $C(z, t) < 0.45$, phân khu được gắn cảnh báo `DATA: Độ tin cậy dữ liệu thấp`.
 
 ![Hình 12: Bản đồ nội suy không gian IDW và Chỉ số Chất lượng Sống ELQI trên 100 phân khu](figures/chart_env_spatial_elqi.png)

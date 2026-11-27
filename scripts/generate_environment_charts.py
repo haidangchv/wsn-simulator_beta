@@ -32,18 +32,12 @@ class FastCollectorSlice:
 
 def make_sim(base_cfg, alg, soft=False):
     cfg = deepcopy(base_cfg)
-    cfg["sensor"]["initial_energy_j"] = 2.0
-    cfg["sensor"]["transmission_range_m"] = 200.0
-    cfg["sensor"]["energy_threshold_ratio"] = 0.20
-    cfg["packet"]["payload_size_bytes"] = 128
     cfg["routing"]["algorithm"] = alg
-    cfg["routing"]["energy_threshold_ratio"] = 0.20
-    cfg["routing"]["lb_ecmhr"]["load_window_rounds"] = 24
-    cfg["routing"]["lb_ecmhr"]["overload_factor"] = 2.0
-    cfg["routing"]["lb_ecmhr"]["recovery_factor"] = 1.2
-    cfg["routing"]["lb_ecmhr"]["max_extra_hops"] = 1
     cfg["routing"]["lb_ecmhr"]["allow_low_energy_fallback"] = soft
-    cfg["routing"]["lb_ecmhr"]["soft_energy_threshold_ratio"] = 0.02 if soft else 0.20
+    if not soft:
+        cfg["routing"]["lb_ecmhr"]["soft_energy_threshold_ratio"] = float(
+            cfg["routing"]["energy_threshold_ratio"]
+        )
 
     sensors = deploy_sensors(cfg)
     sink = create_sink(cfg)
