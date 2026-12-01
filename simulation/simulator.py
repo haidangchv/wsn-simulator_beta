@@ -233,6 +233,7 @@ class WSNSimulator:
         self.history = []
         self.fnd_round = None
         self.hnd_round = None
+        self.tnd_round = None
         self.lnd_round = None
         self.round_in_progress = False
 
@@ -275,6 +276,7 @@ class WSNSimulator:
         self.lifetime_snapshots = {
             "FND": None,
             "HND": None,
+            "TND": None,
             "LND": None
         }
 
@@ -1264,6 +1266,27 @@ class WSNSimulator:
                 self._create_lifetime_snapshot()
             )
 
+        # Three-Quarters Nodes Dead (>= 75%)
+        tnd_nodes = (
+            3 * total_nodes + 3
+        ) // 4
+
+        if (
+            dead_count >= tnd_nodes
+            and
+            self.tnd_round is None
+        ):
+
+            self.tnd_round = (
+                self.current_round
+            )
+
+            self.lifetime_snapshots[
+                "TND"
+            ] = (
+                self._create_lifetime_snapshot()
+            )
+
         # Last Node Death
         if (
             dead_count >= total_nodes
@@ -2085,6 +2108,9 @@ class WSNSimulator:
 
             "hnd_round":
                 self.hnd_round,
+
+            "tnd_round":
+                self.tnd_round,
 
             "lnd_round":
                 self.lnd_round,

@@ -1,49 +1,47 @@
-# HƯỚNG DẪN SỬA BÁO CÁO WORD THEO 6 GÓP Ý CỦA GIẢNG VIÊN HƯỚNG DẪN
-*(Đã đồng bộ 100% với cấu hình Cách 1 trong `config.yaml`: $E_0 = 20.0\text{ J}$, $R = 250\text{ m}$, payload $64\text{ B}$, $\alpha = 0.20$, $W = 24$, $\beta = 2.0$, $\gamma = 1.2$, $\Delta H = 1$, $\alpha_{soft} = 0.02$, $E_{basal} = 0.0\text{ J}$, trọng số ELQI quy đổi từ EPI và số liệu thực nghiệm 10.000 rounds trong `outputs/way1_report_metrics.json`)*
+# HƯỚNG DẪN SỬA BÁO CÁO WORD THEO 6 GÓP Ý CỦA GIẢNG VIÊN VÀ MÔ HÌNH CHÍNH THỨC (`E_basal = 0,002 J/round`)
+*(Đã đồng bộ 100% với cấu hình chính thức trong `config.yaml`: $E_0 = 20,0\text{ J}$, $R = 250\text{ m}$, payload $64\text{ B}$, $E_{basal} = 0,002\text{ J/nút/round}$, $\alpha = 0,20$, $W = 24$, $\beta = 2,0$, $\gamma = 1,2$, $\Delta H = 1$, $\alpha_{soft} = 0,02$, nguồn dữ liệu sạch trong `outputs/lean_research/` và báo cáo chuẩn [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md))*
 
 ---
 
 ## CHECKLIST 6 GÓP Ý CỦA THẦY CẦN XỬ LÝ TRONG FILE WORD
 
-1. **Mục 1.1 & 1.2 (Mở đầu):** Bổ sung rõ lý do chọn kỹ thuật định tuyến `LB-ECMHR`, mã hóa `AES-128-CCM` và hiệu quả mang lại (dán mục **B.1** bên dưới).
+1. **Mục 1.1 & 1.2 (Mở đầu):** Bổ sung đầy đủ cấu trúc *Đối tượng – Lý do lựa chọn – Hiệu quả định lượng* cho cả **LB-ECMHR** và **AES-128-CCM-8** (dán mục **B.1** bên dưới).
 2. **Trang 15 trống:** Bật ký tự ẩn (`¶`) trong Word và xóa dấu ngắt trang `Page Break` thừa ở cuối Chương 2.
-3. **Lỗi đánh máy & format:** Sửa các lỗi chính tả (mục **B.2**), xóa toàn bộ **caption hình bị lặp 2 lần**, đổi *"4.3 Kết quả dự kiến"* → *"4.3 Kết quả thực nghiệm và thảo luận"*, chuẩn hóa font Times New Roman 13pt, giãn dòng 1.5, bấm `Ctrl + A` → `F9` cập nhật Mục lục & Danh mục hình/bảng.
-4. **Chuyển Bảng 3 (Tham số hệ thống) từ Mục 2.2.3 sang đầu Chương 4 (Mục 4.1):** Xóa tiểu mục 2.2.3 ở Chương 2; dán bảng tham số gộp kèm đoạn thuyết minh ở mục **B.3** vào Mục 4.1.
-5. **Xóa hẳn Mục 3.6 (Giao diện Streamlit):** Xóa tiểu mục 3.6 và bỏ toàn bộ ảnh chụp màn hình dashboard/UI (`Hình 3.2, 3.5, 3.6, 3.7–3.12`). Thay Hình Topology và Route bằng 2 hình Matplotlib 300 DPI mới (`hinh_3_2_topology_500_nodes.png`, `hinh_3_3_route_sensor_10.png`).
-6. **Mọi hình đều được trích dẫn (reference) trong text và có ít nhất 1 đoạn văn thảo luận:** Dán bộ đoạn thảo luận kèm trích dẫn ở mục **B.4** tương ứng với từng hình từ **Hình 3.2 đến Hình 4.11**.
+3. **Lỗi đánh máy & format:** Sửa các lỗi chính tả (mục **B.2**), xóa toàn bộ **caption hình bị lặp 2 lần**, đổi *"4.3 Kết quả dự kiến"* $\to$ *"4.3 Kết quả thực nghiệm và thảo luận"*, chuẩn hóa font Times New Roman 13pt, giãn dòng 1.5, bấm `Ctrl + A` $\to$ `F9` cập nhật Mục lục & Danh mục hình/bảng.
+4. **Chuyển Bảng tham số hệ thống sang đầu Chương 4 (Mục 4.1):** Xóa tiểu mục 2.2.3 ở Chương 2; dán **Bảng 4.1** kèm đoạn thuyết minh ở mục **B.3** vào đầu Chương 4.
+5. **Xóa hẳn Mục 3.6 (Giao diện Streamlit):** Xóa tiểu mục 3.6 và toàn bộ ảnh chụp màn hình dashboard/UI. Dùng bộ hình Matplotlib 300 DPI (`hinh_3_2_topology_500_nodes.png`, `hinh_3_3_route_sensor_10.png`) thay thế ảnh Topology và Route.
+6. **Chèn trọn bộ 8 nhóm biểu đồ cốt lõi + trích dẫn & thảo luận:** Chèn đủ **Hình 4.1 – Hình 4.8** (`lean_fig1`..`lean_fig8`) và 1 hình minh họa ELQI (`hinh_4_7_elqi_100_zones_fixed.png`); mỗi hình và bảng đều được trích dẫn trong văn bản kèm ít nhất 1 đoạn phân tích định lượng (xu hướng, số liệu, nguyên nhân, ý nghĩa).
 
 ---
 
-## PHẦN A. DANH MỤC 12 HÌNH MATPLOTLIB 300 DPI CHUẨN ĐỂ CHÈN VÀO WORD
+## PHẦN A. DANH MỤC HÌNH MATPLOTLIB 300 DPI CHUẨN ĐỂ CHÈN VÀO WORD
 
-| Hình trong Word | File ảnh (300 DPI) | Trạng thái |
+| Hình trong báo cáo | File ảnh (300 DPI) | Vai trò |
 | :--- | :--- | :--- |
-| **Hình 3.2** | `docs/figures/hinh_3_2_topology_500_nodes.png` | Mới sinh (thay ảnh chụp Streamlit) |
-| **Hình 3.3** | `docs/figures/hinh_3_3_route_sensor_10.png` | Mới sinh (thay ảnh chụp Streamlit) |
-| **Hình 4.1** | `docs/figures/hinh_4_1_energy_hole_fixed.png` | Đã đồng bộ $E_0 = 20.0\text{ J}$, 10.000 rounds |
-| **Hình 4.2** | `docs/figures/hinh_4_2_network_env_impact.png` | Đã đồng bộ $E_0 = 20.0\text{ J}$, 10.000 rounds |
-| **Hình 4.4** | `docs/figures/hinh_4_4_pdr_by_distance.png` | Đã đồng bộ $E_0 = 20.0\text{ J}$, 10.000 rounds |
-| **Hình 4.5** | `docs/figures/hinh_4_5_env_5_heatmaps.png` | Đã đồng bộ 5 heatmap IDW (trọng số EPI) |
-| **Hình 4.6** | `docs/figures/hinh_4_6_degradation_map_fixed.png` | Đã sửa lỗi biên 10×10, không che chữ |
-| **Hình 4.7** | `docs/figures/hinh_4_7_elqi_100_zones_fixed.png` | Đã sửa bảng màu 5 bậc, khớp trọng số EPI |
-| **Hình 4.8** | `docs/figures/hinh_4_8_confidence_map_fixed.png` | Đã sửa lỗi biên cứng 80%, đủ 100/100 ô |
-| **Hình 4.9** | `docs/figures/hinh_4_9_env_5_timeseries.png` | Chuỗi thời gian 192 giờ (8 ngày) 5 chỉ số |
-| **Hình 4.10** | `docs/figures/hinh_4_10_packets_and_hops.png` | Gói sinh ra/nhận & phân bố Hop (10.000 rounds) |
-| **Hình 4.11** | `docs/figures/chart_crypto_overhead.png` | Đối chứng thực nghiệm Plaintext vs AES-128-CCM-8 |
+| **Hình 2.1** | `docs/figures/hinh_2_1_bfs_flowchart.png` | Lưu đồ thuật toán Minimum-Hop (BFS) |
+| **Hình 3.1** | `docs/figures/hinh_3_2_topology_500_nodes.png` | Topology mạng 500 nút ($R=250\text{ m}$, Seed 42, 26 nút 1-hop) |
+| **Hình 3.2** | `docs/figures/hinh_3_3_route_sensor_10.png` | Minh họa tuyến đa chặng LB-ECMHR từ Sensor 10 |
+| **Hình 3.3** | `docs/figures/hinh4_lb_ecmhr_detour_example.png` | Minh họa nguyên tắc đi vòng giới hạn $\Delta H = 1\text{ hop}$ |
+| **Hình 3.4** | `docs/figures/hinh_3_4_env_pipeline.png` | Luồng xử lý dữ liệu môi trường 8 bước |
+| **Hình 4.1** | `docs/figures/lean_fig1_network_lifetime.png` | Tuổi thọ mạng (Alive Nodes, đánh dấu FND, HND, LND) |
+| **Hình 4.2** | `docs/figures/lean_fig2_energy_and_breakdown.png` | Năng lượng toàn mạng & phân rã Radio vs Basal Energy |
+| **Hình 4.3** | `docs/figures/lean_fig3_connectivity.png` | Kết nối chức năng (Func50) & kết nối vật lý |
+| **Hình 4.4** | `docs/figures/lean_fig4_pdr_and_goodput.png` | PDR theo cửa sổ 50 round & Goodput (0 – 2.500 rounds) |
+| **Hình 4.5** | `docs/figures/lean_fig5_cumulative_data_and_schedule.png` | Dữ liệu về Sink lũy kế & Scheduled Delivery Ratio |
+| **Hình 4.6** | `docs/figures/lean_fig6_energy_hole.png` | Phân tích Energy Hole theo khoảng cách tới Sink (cùng round & mốc) |
+| **Hình 4.7** | `docs/figures/lean_fig7_relay_load_balancing.png` | Cân bằng tải relay: 1-hop load, Peak Load & CV (`MH` vs `EC-only` vs `LB`) |
+| **Hình 4.8** | `docs/figures/lean_fig8_aes_ccm_overhead.png` | Chi phí bảo mật AES-128-CCM-8 vs Plaintext (50 rounds) |
+| **Hình 4.9** | `docs/figures/hinh_4_7_elqi_100_zones_fixed.png` | Minh họa lớp ứng dụng: Bản đồ ELQI 100 phân khu tại Round 192 |
 
 ---
 
-## PHẦN B. CÁC ĐOẠN VĂN BẢN ĐÃ SOẠN SẴN ĐỂ DÁN VÀO FILE WORD
+## PHẦN B. CÁC ĐOẠN VĂN BẢN CHUẨN ĐỂ CẬP NHẬT TRỰC TIẾP VÀO WORD
 
-### B.1. Sửa Mục 1.1 & 1.2 (Đáp ứng Góp ý 1 — Lý do chọn kỹ thuật & hiệu quả)
+### B.1. Sửa Mục 1.1 (Lý do chọn kỹ thuật & hiệu quả thực chứng với $E_{basal} = 0,002\text{ J/round}$)
 
-> **1.1. Đặt vấn đề**
+> Để giải quyết bài toán suy kiệt cục bộ quanh Sink (*Energy Hole*), đề tài **lựa chọn nghiên cứu và đánh giá giao thức định tuyến đa chặng LB-ECMHR (*Load-Balanced Energy-Constrained Minimum-Hop Routing*)** thay cho định tuyến đường ngắn nhất truyền thống (*Minimum-Hop*). Lý do lựa chọn là vì *Minimum-Hop* chỉ tối ưu số bước nhảy tối thiểu theo đồ thị mà hoàn toàn bỏ qua mức pin còn lại và tải chuyển tiếp của nút trung gian, khiến một vài relay trục chính cận Sink cạn pin sớm ngay từ Round 101. Trong khi đó, **LB-ECMHR** kết hợp ràng buộc năng lượng hai giai đoạn ($\alpha = 0,20$ và dự phòng mềm $\alpha_{soft} = 0,02$), theo dõi tải cửa sổ trượt $W = 24$ có trễ kép (*hysteresis* $\beta = 2,0, \gamma = 1,2$) và đi vòng giới hạn $\Delta H = 1\text{ hop}$. Kết quả thực nghiệm trên cấu hình chính thức ($E_0 = 20,0\text{ J}$, $E_{basal} = 0,002\text{ J/round}$, Seed 42) chứng minh LB-ECMHR trì hoãn nút chết đầu tiên (**FND**) từ Round $101$ lên **Round $1.026$ (gấp $10,16\times$)**, giảm **$-52,4\%$** đỉnh tải 1-hop ($44.633$ vs $93.778$ gói) và hạ **$CV_{1\text{-hop}}$ xuống $-39,8\%$** ($0,5719$ vs $0,9506$).
 >
-> Mạng cảm biến không dây (WSN) ngày càng được ứng dụng rộng rãi trong giám sát chất lượng môi trường đô thị nhờ khả năng thu thập liên tục các thông số như nhiệt độ, độ ẩm, bụi mịn $\text{PM}_{2.5}$, tốc độ gió và chất lượng nước trên diện rộng. Tuy nhiên, đặc thù của các nút cảm biến là dung lượng pin hữu hạn và phải truyền dữ liệu đa chặng về trạm thu trung tâm (Sink). Trong mô hình thu thập tập trung (*Many-to-One*), các nút nằm gần Sink phải chuyển tiếp lưu lượng từ toàn bộ vùng ngoại vi nên cạn pin rất sớm, gây ra hiện tượng **lỗ hổng năng lượng (*Energy Hole*)**, làm đứt gãy mạng và gián đoạn dữ liệu quan trắc dù đa số nút ở xa vẫn còn nhiều năng lượng.
->
-> Để khắc phục vấn đề trên, đề tài lựa chọn nghiên cứu và đánh giá giao thức định tuyến **LB-ECMHR (*Load-Balanced Energy-Constrained Minimum-Hop Routing*)** thay vì chỉ sử dụng định tuyến đường ngắn nhất truyền thống (*Minimum-Hop*). Lý do lựa chọn là vì *Minimum-Hop* chỉ tối ưu số bước nhảy mà bỏ qua năng lượng còn lại và tải chuyển tiếp của nút trung gian, dẫn đến khai thác quá mức một số nút trục chính quanh Sink; trong khi đó, *LB-ECMHR* kết hợp ràng buộc ngưỡng năng lượng, theo dõi tải chuyển tiếp theo cửa sổ trượt có trễ kép (*hysteresis*) và cơ chế đi vòng có giới hạn ($\le 1\text{ hop}$) giúp san sẻ tải đều hơn, trì hoãn đáng kể thời điểm nút chết đầu tiên (FND), giảm số nút chết và nâng cao hiệu suất năng lượng toàn mạng (bit/J).
->
-> Song song với bài toán năng lượng, dữ liệu quan trắc truyền trên môi trường vô tuyến dễ bị nghe lén hoặc sửa đổi giả mạo, làm sai lệch chỉ số chất lượng môi trường sống (ELQI). Do năng lực tính toán và pin của cảm biến rất hạn chế, đề tài lựa chọn cơ chế mã hóa có xác thực nhẹ **AES-128-CCM-8** theo kiến trúc **đầu-cuối (*End-to-End*)** thay vì các giải pháp mật mã khóa công khai (như RSA/ECC tốn nhiều năng lượng CPU) hay mã hóa từng chặng (*hop-by-hop* gây tiêu hao pin tại mọi relay trung gian). Cách tiếp cận này bảo vệ đồng thời tính bí mật và tính toàn vẹn dữ liệu chỉ với 8 byte thẻ xác thực, 0 byte truyền Nonce trên sóng vô tuyến và triệt tiêu hoàn toàn chi phí tính toán mật mã tại các nút chuyển tiếp trung gian.
+> Song song với tầng định tuyến, đề tài **lựa chọn tích hợp cơ chế mã hóa có xác thực nhẹ AES-128-CCM-8** theo kiến trúc **đầu-cuối (*End-to-End*)** thay cho mật mã khóa công khai nặng nề hay mã hóa từng chặng gây tốn pin tại relay. Giải pháp này chỉ mã hóa 1 lần tại nút nguồn và giải mã xác thực 1 lần tại Sink với thẻ xác thực 8 byte, AAD 12 byte và Nonce 13 byte tái tạo 0-byte overhead. Thực nghiệm 50 rounds ($25.000$ gói) xác nhận cơ chế giữ nguyên **PDR = $100,00\%$** ($0$ lỗi xác thực), chi phí CPU cực thấp chỉ **$0,3600\text{ mJ}$** ($\sim 0,00016\%$ tổng năng lượng), mức tăng tổng năng lượng chỉ **+$9,38\%$** (+$12,50\%$ riêng năng lượng vô tuyến) và độ trễ tăng nhẹ **+$1,086\text{ ms}$ (+$8,89\%$)**.
 
 ---
 
@@ -60,83 +58,47 @@
 - `Mảng cảm biến không dây` $\to$ `Mạng cảm biến không dây`
 - `Giao hiện` $\to$ `Giao diện`
 - `E_th = α × E₀; E₀ = 20 J; α = 0,20 → E_th = 0,40 J` $\to$ `E_th = α × E₀; E₀ = 20 J; α = 0,20 → E_th = 4,0 J`
-- Mục 2.5.1: sửa `144 round / Smoothing 0.85` $\to$ **`24 round/ngày (1 round = 1 giờ) và tương quan thời gian AR(1) với ρ = 0,72`**.
+- Mục AR(1): đồng bộ **$\text{24 rounds/ngày (1 round = 1 giờ)}$ và $\rho = 0,72$**.
+- Toàn bộ mô hình năng lượng: cập nhật $E_{basal} = 0,002\text{ J/nút/round}$ thay thế mọi giả định $E_{basal} = 0,0\text{ J}$ cũ.
 
 ---
 
-### B.3. Mục 4.1 mới — Chuyển Bảng 3 từ Mục 2.2.3 sang đầu Chương 4 kèm đoạn thuyết minh (Đáp ứng Góp ý 4)
+### B.3. Bảng 4.1 (đặt tại đầu Chương 4 — Mục 4.1)
 
-> **4.1. Môi trường và Tham số thực nghiệm**
->
-> Toàn bộ quá trình mô phỏng và đánh giá hiệu năng được cài đặt bằng ngôn ngữ Python 3.11 sử dụng các thư viện khoa học NetworkX, NumPy, Pandas, Cryptography và Matplotlib. Để đảm bảo tính khách quan và khả năng tái lập kết quả giữa các giao thức định tuyến, Bảng 4.1 tổng hợp đầy đủ bộ tham số mạng, mô hình năng lượng vô tuyến, thuật toán LB-ECMHR và lớp bảo mật AES-128-CCM được sử dụng xuyên suốt các kịch bản thực nghiệm.
->
-> **Bảng 4.1. Bộ tham số cấu hình hệ thống thực nghiệm**
->
-> | Nhóm tham số | Tham số | Giá trị | Ý nghĩa / Cơ sở lựa chọn |
-> | :--- | :--- | :---: | :--- |
-> | **Mạng & Topology** | Vùng triển khai | $2000 \times 2000\text{ m}$ | Mô phỏng quy mô khu vực đô thị $4\text{ km}^2$ |
-> | | Số lượng nút | 500 Sensor + 1 Sink $(1000, 1000)$ | 5 loại cảm biến, 100 nút/loại; Seed cố định = 42 |
-> | | Bán kính truyền ($R$) | $250\text{ m}$ | Đảm bảo 100% liên thông đa chặng (bậc TB 21,62) |
-> | | Dung lượng pin ($E_0$) | $20.0\text{ J}$ | Đủ quan sát vòng đời dài hạn tới 10.000 rounds |
-> | | Kích thước gói tin | $64\text{ bytes}$ ($512\text{ bits}$) | Gói telemetry chuẩn WSN (phù hợp MTU IEEE 802.15.4) |
-> | | Thời gian mô phỏng | 1 round = 1 giờ (`max_rounds = 10000`) | 24 rounds/ngày, 168 rounds/tuần |
-> | **Mô hình Heinzelman** | $E_{elec}$ | $50\text{ nJ/bit}$ | Năng lượng mạch điện tử thu/phát (Heinzelman, 2000) |
-> | | $\epsilon_{fs}$ / $\epsilon_{mp}$ | $10\text{ pJ/bit/m}^2$ / $0.0013\text{ pJ/bit/m}^4$ | Hệ số khuếch đại free-space và multipath ($d_0 \approx 87.7\text{ m}$) |
-> | | Năng lượng nền ($E_{basal}$) | $0.0\text{ J/round}$ | Giả định chuẩn First-Order Radio Model (bỏ qua dòng ngủ) |
-> | **Định tuyến LB-ECMHR** | Ngưỡng bảo vệ ($\alpha$) | $0.20$ ($E_{th} = 4.0\text{ J}$) | Bảo vệ 20% pin dự phòng của relay ở Giai đoạn 1 |
-> | | Dự phòng mềm ($\alpha_{soft}$) | $0.02$ ($E_{th,soft} = 0.4\text{ J}$) | Mở khóa có điều kiện khi Giai đoạn 1 không còn đường |
-> | | Cửa sổ tải / Hysteresis | $W = 24$, $\beta = 2.0$, $\gamma = 1.2$ | Theo dõi tải theo ngày (24h), chống dao động tuyến |
-> | | Giới hạn đi vòng ($\Delta H$) | $1\text{ hop}$ | Cân bằng giữa tránh điểm nóng và kiểm soát độ trễ |
-> | **Mã hóa & ELQI** | Thuật toán mật mã | AES-128-CCM (Tag 8B, AAD 12B) | Xác thực đầu-cuối, Nonce 13B tái tạo 0-byte overhead |
-> | | Trọng số ELQI (từ EPI) | T: 44.4%, PM2.5: 25.2%, Nước: 13.3%, Gió: 9.0%, Ẩm: 8.1% | Chuẩn hóa trực tiếp từ khung EPI (Bảng 6) |
->
-> **Thuyết minh lựa chọn tham số:** Bộ tham số mạch vô tuyến ($E_{elec}, \epsilon_{fs}, \epsilon_{mp}$) được giữ nguyên theo mô hình tham chiếu kinh điển của Heinzelman (2000) nhằm cho phép đối chiếu trực tiếp với các nghiên cứu WSN khác. Với khu vực $2000 \times 2000\text{ m}$, việc chọn 500 nút và bán kính truyền $R = 250\text{ m}$ tạo ra đồ thị liên thông hoàn toàn (5.419 cạnh, bậc trung bình 21,62 và 26 nút nằm trong vành đai 1-hop quanh Sink), đủ dày để tồn tại nhiều tuyến đường thay thế cho cơ chế đi vòng $\Delta H = 1$ của LB-ECMHR. Dung lượng pin $E_0 = 20.0\text{ J}$ cùng giả định $E_{basal} = 0.0\text{ J}$ tập trung cô lập hoàn toàn ảnh hưởng của tiêu hao truyền dẫn vô tuyến và hiện tượng *Energy Hole* trong khung quan sát chuẩn 10.000 rounds.
+Sao chép trực tiếp **Bảng 4.1** và đoạn thuyết minh từ Mục 4.1 của file [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md#L180-L210) (gồm cả thông số `idle_energy_per_round_j = 0,002 J/nút/round` tạo trần tuổi thọ tối đa $\le 10.000$ rounds).
 
 ---
 
-### B.4. Các đoạn trích dẫn và thảo luận chi tiết cho từng hình (Đáp ứng Góp ý 6)
+### B.4. Các bảng số liệu chính thức mới (`0,002 J`) để dán vào Chương 4
 
-#### Hình 3.2 (`hinh_3_2_topology_500_nodes.png`)
-> **Trích dẫn & Thảo luận:** Như thể hiện trong **Hình 3.2**, 500 nút cảm biến được phân bố ngẫu nhiên đồng nhất trên khu vực $2000 \times 2000\text{ m}$ với trạm thu Sink đặt tại tâm $(1000, 1000)$. Với bán kính truyền vô tuyến $R = 250\text{ m}$, mạng hình thành 5.419 liên kết truyền thông, đạt tỷ lệ kết nối vật lý $100\%$ ($500/500$ nút, không có nút cô lập) và bậc trung bình đạt $21.62$ láng giềng/nút. Đáng chú ý, chỉ có đúng **26 nút cảm biến** (đánh dấu màu xanh dương trong vòng tròn nét đứt) nằm trong phạm vi truyền trực tiếp 1-hop tới Sink; toàn bộ lưu lượng đa chặng từ 474 nút còn lại đều phải đi qua vành đai 26 nút này, tạo nên vùng cổ chai năng lượng đặc trưng cần được cân bằng tải.
+#### Bảng 4.2. Kết quả đối chứng chính toàn vòng đời và các lát cắt (Seed 42)
+- **FND:** MH = `101` | LB = `1.026` (**gấp $10,16\times$**)
+- **Func50:** MH = `1.111` | LB = `1.090`
+- **HND / TND / LND:** MH = `8.132 / 9.089 / 9.872` | LB = `8.231 / 9.093 / 9.926` (hội tụ gần do năng lượng nền $0,002\text{ J/round}$ chi phối các nút ngoại vi bị cô lập)
+- **Delivered Packets (LND):** MH = `582.656` (`35,56 MiB`) | LB = **`589.784`** (`36,00 MiB`, **+$1,22\%$**; tại R2000: **`554.809`** vs `531.502`, **+$4,39\%$**; tại R1000: **`500.000`** vs `475.923`, giữ $500/500$ nút sống)
+- **Energy Efficiency (bit/J):** R2000: `51.101,7` vs **`54.108,9`** (+$5,88\%$); LND: `29.832,0` vs **`30.196,9`** (+$1,22\%$)
+- **Radio Energy / Basal Energy (LND):** MH = `3.592,35 J / 6.407,65 J` | LB = **`3.383,61 J / 6.616,39 J`** (tiết kiệm **-$208,74\text{ J}$** năng lượng vô tuyến)
+- **Peak Relay Load 1-hop & $CV_{1\text{-hop}}$ (R2000):** MH = `93.778` (`CV = 0,9506`) | LB = **`44.633`** (-$52,4\%$, `CV = 0,5719` [-$39,8\%$])
 
-#### Hình 3.3 (`hinh_3_3_route_sensor_10.png`)
-> **Trích dẫn & Thảo luận:** **Hình 3.3** minh họa một tuyến truyền tin cụ thể được thuật toán LB-ECMHR thiết lập từ nút nguồn ở góc Đông Nam (**Sensor 10**) về trạm thu trung tâm theo chuỗi **`10 → 66 → 281 → 252 → 472 → SINK`**. Tuyến đường gồm **5 bước nhảy (hops)** với tổng khoảng cách truyền vật lý là **1.029,3 m**, trong đó nút `472` đóng vai trò cầu nối 1-hop cuối cùng đưa dữ liệu vào Sink. Khi một trong các nút trung gian trên tuyến (như `472` hoặc `252`) tích lũy tải chuyển tiếp vượt ngưỡng quá tải $\beta = 2.0$ hoặc tụt xuống dưới ngưỡng năng lượng bảo vệ $\alpha = 0.20$, LB-ECMHR sẽ tự động chuyển hướng gói tin của Sensor 10 sang các relay lân cận khỏe hơn với mức tăng độ dài tối đa 1 hop.
+#### Bảng 4.3. Kiểm chứng 3 random seeds (`42, 101, 2024` tại 2.000 rounds, Mean ± Sample Std)
+- **FND:** MH = $102,7 \pm 1,5$ | LB = **$815,0 \pm 182,7$**
+- **Func50:** MH = $872,0 \pm 210,5$ | LB = $829,3 \pm 226,0$
+- **Delivered Packets:** MH = $427.094 \pm 92.135$ | LB = $425.798 \pm 111.798$
+- **Peak Relay Load 1-hop:** MH = $77.715 \pm 25.327$ | LB = **$55.370 \pm 32.346$**
+- **$CV_{1\text{-hop}}$:** MH = $0,8641 \pm 0,1570$ | LB = **$0,6448 \pm 0,2509$**
 
-#### Hình 4.1 (`hinh_4_1_energy_hole_fixed.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.1** phân tích phân bố năng lượng còn lại của toàn bộ 500 nút theo khoảng cách tới Sink tại mốc nút chết đầu tiên (FND) và thời điểm kết thúc chu kỳ 10.000 rounds. Ở mốc FND (đồ thị trái), `Minimum-Hop` xuất hiện nút chết đầu tiên ngay tại **Round 102** do lưu lượng toàn mạng bị dồn cục bộ vào một vài relay cố định trong vùng cận Sink ($d < 250\text{ m}$), trong khi phần lớn nút ở xa vẫn còn xấp xỉ $20\text{ J}$. Ngược lại, nhờ cơ chế theo dõi tải động và xoay vòng đường truyền, `LB-ECMHR` trì hoãn được mốc FND tới tận **Round 1.215** (tăng **gấp 11,9 lần** so với `Minimum-Hop`), đồng thời làm phẳng đường cong tiêu hao năng lượng ở các khoảng cách từ $250\text{ m}$ đến $1.400\text{ m}$. Đến cuối chu kỳ 10.000 rounds (đồ thị giữa và phải), số nút chết của `LB-ECMHR` chỉ là **45 nút (9,0%)**, giảm **54,1%** so với **98 nút chết (19,6%)** của `Minimum-Hop`.
+#### Bảng 4.4. Bóc tách `EC-only` (`Seed 42`, tại Round 2.000)
+- **Minimum-Hop:** `FND = 101`, `Delivered = 531.502`, `Peak 1-hop = 93.778`, `CV_1hop = 0,9506`
+- **EC-only:** `FND = 1.044`, `Delivered = 575.711`, `Peak 1-hop = 57.766`, `CV_1hop = 0,7241`
+- **LB-ECMHR:** `FND = 1.026`, `Delivered = 554.809`, `Peak 1-hop = 44.633` (**-$22,7\%$ vs EC-only**), `CV_1hop = 0,5719` (**-$21,0\%$ vs EC-only**)
 
-#### Hình 4.2 (`hinh_4_2_network_env_impact.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.2** đánh giá tác động trực tiếp của hai giao thức định tuyến tới chất lượng thu thập dữ liệu môi trường trên cả 5 loại cảm biến và 4 dải khoảng cách địa lý. Ở Đồ thị (A), xuyên suốt 10.000 rounds, `LB-ECMHR` chuyển thành công tổng cộng **689.367 mẫu đo môi trường**, cao hơn **+29.593 mẫu (+4,5%)** so với `Minimum-Hop` (659.774 mẫu) và phân bổ đồng đều hơn trên các nhóm cảm biến. Đồ thị (B) và (C) cho thấy rõ quy luật suy giảm theo cự ly: trong khi các nút cận Sink ($< 300\text{ m}$) vẫn giữ được tỷ lệ nhận tin rất cao ($\sim 90\% - 93.5\%$) nhờ truyền trực tiếp 1-hop, các vùng ngoại vi ($> 600\text{ m}$) chịu ảnh hưởng nặng nề ngay khi vành đai relay quanh Sink suy kiệt năng lượng. Điều này khẳng định vai trò sống còn của việc bảo vệ vành đai 1-hop để duy trì tính liên tục cho dữ liệu quan trắc môi trường diện rộng.
+#### Bảng 4.5. Chi phí `AES-128-CCM-8` (`Seed 42`, `LB-ECMHR`, 50 rounds, có $E_{basal} = 0,002\text{ J/r}$)
+- **Payload truyền sóng:** `64 B` $\to$ `72 B` (**+$12,50\%$**; $12\text{ B}$ header AAD không cộng vào radio energy)
+- **PDR / Lỗi xác thực:** `100,00%` / `0`
+- **Radio Energy:** `150,39 J` $\to$ `169,19 J` (**+$12,50\%$**)
+- **Basal Energy:** `50,00 J` $\to$ `50,00 J` (`0,00%`)
+- **CPU Crypto Energy:** `0,3600 mJ` ($\sim 0,00016\%$ tổng E)
+- **Total Energy:** `200,39 J` $\to$ `219,19 J` (**+$9,38\%$**)
+- **Avg E2E Delay:** `12,224 ms` $\to$ `13,310 ms` (**+$1,086 ms / +$8,89\%$**)
 
-#### Hình 4.4 (`hinh_4_4_pdr_by_distance.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.4** so sánh chi tiết tỷ lệ phân phát gói tin thành công (PDR) theo 4 vùng cự ly địa lý trước và sau mốc FND. Trong giai đoạn trước FND (đường màu xanh lục), cả hai giao thức đều đạt **PDR = 100%** trên toàn bộ khu vực từ cận Sink đến vùng biên ($> 1000\text{ m}$), nhưng `LB-ECMHR` duy trì trạng thái hoàn hảo này dài gấp gần 12 lần (`1.215 rounds` so với `102 rounds` của `Minimum-Hop`). Sau mốc FND, do toàn bộ vành đai cận Sink của `LB-ECMHR` đã được san tải đồng đều nên chúng đồng loạt tiến sát ngưỡng cạn pin cùng thời điểm, dẫn đến PDR ở các vùng xa ($> 300\text{ m}$) giảm nhanh sau vòng 1.215, trái ngược với `Minimum-Hop` vốn mất kết nối cục bộ lác đác ngay từ vòng 102.
-
-#### Hình 4.5 (`hinh_4_5_env_5_heatmaps.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.5** trình bày 5 bản đồ nhiệt nội suy không gian IDW ($p = 2$, lưới $70 \times 70$) được tái tạo tại Sink ở Round 192 từ các mẫu đo đã giải mã thành công. Các bản đồ phản ánh sắc nét cấu trúc không gian của môi trường đô thị: nhiệt độ dao động từ $26.86^\circ\text{C}$ đến $32.39^\circ\text{C}$ (tập trung đảo nhiệt ở khu vực Đông Nam), độ ẩm nghịch biến trong khoảng $62.78\% - 82.23\%$, nồng độ bụi mịn $\text{PM}_{2.5}$ đạt đỉnh cục bộ $73.84\,\mu\text{g/m}^3$ tại khu công nghiệp Đông Bắc $(1560, 1360)$, tốc độ gió biến thiên từ $1.17$ đến $3.60\text{ m/s}$, và chất lượng nguồn nước giảm mạnh xuống $23.11$ điểm tại các điểm xả thải phía Bắc. Kết quả cho thấy phương pháp nội suy IDW tái hiện chính xác các điểm nóng ô nhiễm từ mạng cảm biến phân bố ngẫu nhiên.
-
-#### Hình 4.6, 4.7, 4.8 (`hinh_4_6_degradation_map_fixed.png`, `hinh_4_7_elqi_100_zones_fixed.png`, `hinh_4_8_confidence_map_fixed.png`)
-> **Trích dẫn & Thảo luận Hình 4.7 (Bản đồ ELQI 100 phân khu):** Dựa trên bộ trọng số chuẩn hóa từ EPI (Bảng 6), **Hình 4.7** tổng hợp 5 chỉ số thành điểm chất lượng sống ELQI cho toàn bộ 100 phân khu (`Z001`–`Z100`, mỗi ô $200 \times 200\text{ m}$). Tại Round 192, điểm ELQI toàn vùng dao động từ **$76.7$ đến $94.2$ điểm** (trung bình **$87.8$ điểm**), gồm **95 phân khu đạt mức Rất tốt ($\ge 80$)** và **5 phân khu mức Tốt ($65 - 79.9$)** tập trung tại góc Đông Bắc nơi chịu ảnh hưởng đồng thời của bụi mịn $\text{PM}_{2.5}$ khu công nghiệp và nguồn nước ô nhiễm.
->
-> **Trích dẫn & Thảo luận Hình 4.6 (Bản đồ xu hướng suy giảm) & Hình 4.8 (Bản đồ độ tin cậy):** Đối chiếu lịch sử cách 7 ngày (168 rounds) tại **Hình 4.6**, giá trị $\Delta\text{ELQI}$ trên 100 phân khu phản ánh sát biến động chu kỳ tuần của môi trường, giúp nhận diện sớm các khu vực có xu hướng giảm điểm chất lượng sống. Song song đó, **Hình 4.8** thể hiện độ tin cậy dữ liệu nội suy đạt mức rất cao từ **$79\%$ đến $94\%$** trên toàn bộ 100 phân khu (vượt xa ngưỡng cảnh báo thiếu dữ liệu $45\%$), chứng minh khi mạng duy trì được độ phủ định tuyến đầy đủ, các kết luận về ELQI có độ tin cậy thống kê vững chắc.
-
-#### Hình 4.9 (`hinh_4_9_env_5_timeseries.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.9** biểu diễn chuỗi thời gian của 5 thông số môi trường thu nhận tại Sink trong 192 giờ liên tục (8 ngày mô phỏng) kèm dải phân vị P10–P90 toàn mạng. Các đường trung bình thể hiện rõ quy luật vật lý: nhiệt độ và độ ẩm dao động ngược pha chặt chẽ theo chu kỳ ngày-đêm 24 giờ; bụi mịn $\text{PM}_{2.5}$ xuất hiện các đỉnh ngắn hạn vào giờ cao điểm giao thông (08:00 và 18:00) kết hợp đợt ô nhiễm kéo dài vào giữa tuần; đồng thời hệ số tự hồi quy $\text{AR}(1)$ ($\rho = 0.72$) giúp đường biến thiên mượt mà, loại bỏ hiện tượng nhảy giá trị phi thực tế giữa các giờ liên tiếp.
-
-#### Hình 4.10 (`hinh_4_10_packets_and_hops.png`)
-> **Trích dẫn & Thảo luận:** **Hình 4.10** đối chiếu số lượng gói tin sinh ra, số gói tin giao thành công theo từng round (Đồ thị A) và phân bố số bước nhảy của các tuyến hợp lệ (Đồ thị B) trong 10.000 rounds. Ở Đồ thị (A), `LB-ECMHR` duy trì vùng lưu lượng ổn định ở mức tối đa (500 gói/round) lâu hơn đáng kể trước khi suy giảm, mang lại tổng số gói tin giao thành công đạt **689.367 gói** (cao hơn **+4,5%** so với 659.774 gói của `Minimum-Hop`) với tổng năng lượng tiêu thụ thấp hơn (`3.813,61 J` so với `3.905,72 J`), qua đó nâng hiệu suất năng lượng lên **92.551,7 bit/J** (**+7,0%**). Ở Đồ thị (B), phân bố số hop tập trung chủ yếu từ 1 đến 6 hop với giá trị trung bình lần lượt là **4,23 hop** (`LB-ECMHR`) và **4,35 hop** (`Minimum-Hop`), xác nhận cơ chế giới hạn đi vòng $\Delta H = 1$ kiểm soát tốt độ dài đường đi mà không gây phình độ trễ.
-
-#### Hình 4.11 (`chart_crypto_overhead.png`) — Thực nghiệm Mã hóa AES-128-CCM-8
-> **Trích dẫn & Thảo luận:** Để đánh giá chi phí thực tế của lớp bảo mật nhẹ, **Hình 4.11** so sánh kích thước khung tin (Đồ thị a) và kết quả chạy đối chứng 50 rounds (25.000 gói tin) giữa chế độ không mã hóa (*Plaintext*, 64 B) và bật mã hóa *AES-128-CCM-8* (72 B) trên cùng mạng 500 nút định tuyến `LB-ECMHR` (Đồ thị b). Kết quả cho thấy việc gắn thẻ xác thực 8 byte cùng 12 byte AAD và Nonce 13 byte tái tạo 0-byte overhead làm tăng năng lượng vô tuyến thêm **+12,5%** (từ $150.19\text{ J}$ lên $168.96\text{ J}$) và tăng độ trễ đầu-cuối thêm **+1,04 ms** (từ $12.22\text{ ms}$ lên $13.26\text{ ms}$), hoàn toàn khớp với tính toán lý thuyết ở tốc độ vật lý $250\text{ kbps}$. Trong khi đó, tỷ lệ giao gói **PDR giữ nguyên 100%** (0 lỗi xác thực) và tổng năng lượng CPU cho tác vụ mật mã trên toàn bộ 25.000 gói chỉ tốn **$0.36\text{ mJ}$** (tốc độ xử lý $\sim 50.000$ gói/giây), khẳng định tính khả thi cao cho các nút cảm biến tài nguyên hạn chế.
-
----
-
-### B.5. Bảng 9 cập nhật theo số liệu thực nghiệm 10.000 rounds mới nhất (`outputs/way1_report_metrics.json`)
-
-| Chỉ số hiệu năng (10.000 rounds, $E_0 = 20.0\text{ J}$, $R = 250\text{ m}$, 64 B) | Minimum-Hop | LB-ECMHR | Chênh lệch (LB-ECMHR vs MH) |
-| :--- | :---: | :---: | :---: |
-| **Vòng có nút chết đầu tiên (FND)** | 102 | **1.215** | **+1.113 rounds (gấp 11,9×)** |
-| **Số nút chết sau 10.000 rounds** | 98 (19,6%) | **45 (9,0%)** | **-53 nút (-54,1%)** |
-| **Tổng gói tin giao thành công về Sink** | 659.774 | **689.367** | **+29.593 gói (+4,5%)** |
-| **Tổng năng lượng tiêu thụ toàn mạng (J)** | 3.905,72 J | **3.813,61 J** | **-92,11 J (-2,4%)** |
-| **Hiệu suất năng lượng (bit/J)** | 86.489,7 | **92.551,7** | **+6.062,0 bit/J (+7,0%)** |
-| **Số chặng (Hop) trung bình** | 4,35 | **4,23** | **-0,12 hops (-2,8%)** |
+*(Toàn bộ các đoạn phân tích chi tiết cho từng hình **Hình 4.1 – Hình 4.9** và từng bảng **Bảng 4.1 – Bảng 4.5** đã được viết hoàn chỉnh theo đúng văn phong học thuật trong [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md), sẵn sàng sao chép trực tiếp sang file Word).*

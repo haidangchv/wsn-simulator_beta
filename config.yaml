@@ -17,8 +17,8 @@ energy:
   eps_fs_pj_per_bit_m2: 10
   eps_mp_pj_per_bit_m4: 0.0013
   per_hop_delay_ms: 10
-  # Giả định chuẩn First-Order Radio Model (Heinzelman): bỏ qua năng lượng ngủ sâu / nền
-  idle_energy_per_round_j: 0.0
+  # Năng lượng nền (basal sensing/MCU sleep+wakeup/housekeeping) mỗi round hoạt động (0.002 J/node/round -> trần 10.000 round với E0 = 20 J)
+  idle_energy_per_round_j: 0.002
   beacon_energy_per_round_j: 0.0
 
 radio:

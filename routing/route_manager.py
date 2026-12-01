@@ -319,7 +319,6 @@ class RouteManager:
             )
             any_soft_fallback_active = (
                 self.allow_low_energy_fallback
-                and self.load_balancing_enabled
                 and any(
                     getattr(r, "used_low_energy_fallback", False)
                     for r in self.route_table.values()

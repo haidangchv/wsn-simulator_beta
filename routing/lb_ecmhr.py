@@ -270,7 +270,9 @@ class LBECMHRRouter:
         path: list | None = None
     ) -> tuple:
         if not self.load_balancing_enabled:
-            return (low_energy_count, hop_count, path or [])
+            if is_soft_fallback:
+                return (low_energy_count, hop_count, -bottleneck, tot_dist)
+            return (hop_count, -bottleneck, tot_dist)
         if is_soft_fallback:
             return (low_energy_count, hop_count, -bottleneck, max_load, tot_dist)
         return (hop_count, max_load, -bottleneck, tot_dist)
@@ -303,9 +305,6 @@ class LBECMHRRouter:
                 used_overload_fallback=False,
                 used_low_energy_fallback=False
             )
-
-        if not self.load_balancing_enabled:
-            return None
 
         candidates = self.candidate_routes.get(source_id, [])
         if not candidates:
