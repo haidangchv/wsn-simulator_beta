@@ -60,6 +60,11 @@
 - `Total Energy`: `200,394 J` $\to$ `219,194 J` (**+$9,38\%$**).
 - `E2E Delay`: `12,224 ms` $\to$ `13,310 ms` (**+$1,086 ms / +$8,89\%$**, trong đó Enc+Dec CPU tốn `0,060 ms/gói`).
 
+### 3.5. Kết quả phân hệ Môi trường, Nội suy IDW và ELQI (`E_basal = 0,002 J/round`, `Seed 42`)
+- **Quan trắc 8 ngày liên tục (192 rounds, `LB-ECMHR + AES-128-CCM-8`):** Toàn bộ $96.000/96.000$ gói về Sink thành công (`PDR = 100,0%`, $0$ lỗi `CRYPTO_AUTH_FAILED`, tiêu thụ $649,56\text{ J}$ radio và $192,00\text{ J}$ basal). Nội suy IDW ($p=2$, lưới $70 \times 70$) tại R192 cho Nhiệt độ TB `29,20 °C`, Độ ẩm TB `70,41 %`, $\text{PM}_{2.5}$ TB `34,48 µg/m³` (đỉnh `73,84 µg/m³` vùng công nghiệp Đông Bắc), Gió TB `2,62 m/s`, Nước TB `71,94`. Toàn bộ $100/100$ phân khu ELQI đạt trung bình `87,81` điểm (`76,74 – 94,25`: 95 khu `Rất tốt`, 5 khu `Tốt` là `Z068, Z069, Z077, Z078, Z079`), $\Delta\text{ELQI}$ biến thiên nhẹ `-0,69` đến `+1,46` và độ tin cậy `Confidence` đạt `79,2% – 94,2%` (TB `88,3%`, `0` cảnh báo thiếu dữ liệu).
+- **Thu thập theo loại cảm biến & khoảng cách (toàn vòng đời Plaintext `64 B`):** `LB-ECMHR` giao `589.784` mẫu (**+$7.128$** so với `582.656` của `MH`), cải thiện rõ ở nhóm độ ẩm (+`7.272`) và chất lượng nước (+`6.082`); giữ `PDR = 100%` trên mọi cự ly trong `R1–1.000` ($500.000$ vs $475.923$ mẫu).
+- **Tích hợp `Định tuyến + AES-128-CCM-8` qua `2.500 rounds` (`72 B`):** `LB-ECMHR + AES` kéo dài `FND` từ Round `90` lên **Round `926`** (**10,29×**), thu được `504.769` mẫu hợp lệ (**+$20.646$ / +$4,26\%$** so với `484.123` của `MH + AES`), và duy trì $8\% - 14\%$ vùng phủ tin cậy trung tâm tại `R1.025–1.075` sau khi `MH + AES` rớt về `0%`.
+
 ---
 
 ## 4. Hạn chế và diễn giải khoa học
@@ -81,9 +86,10 @@
 - [three_seed_2000r_summary.json](file:///d:/wsn-simulator_beta/outputs/lean_research/three_seed_2000r_summary.json), [three_seed_2000r_summary.csv](file:///d:/wsn-simulator_beta/outputs/lean_research/three_seed_2000r_summary.csv) & [three_seed_2000r_aggregate.csv](file:///d:/wsn-simulator_beta/outputs/lean_research/three_seed_2000r_aggregate.csv)
 - [ablation_ec_only_2000r_summary.json](file:///d:/wsn-simulator_beta/outputs/lean_research/ablation_ec_only_2000r_summary.json) & [ablation_ec_only_2000r_summary.csv](file:///d:/wsn-simulator_beta/outputs/lean_research/ablation_ec_only_2000r_summary.csv)
 - [crypto_50r_summary.json](file:///d:/wsn-simulator_beta/outputs/lean_research/crypto_50r_summary.json) & [crypto_50r_summary.csv](file:///d:/wsn-simulator_beta/outputs/lean_research/crypto_50r_summary.csv)
+- [env_supplement_metrics.json](file:///d:/wsn-simulator_beta/outputs/lean_research/env_supplement_metrics.json) & [env_supplement_metrics.csv](file:///d:/wsn-simulator_beta/outputs/lean_research/env_supplement_metrics.csv) (tạo bởi [generate_lean_env_supplement.py](file:///d:/wsn-simulator_beta/scripts/generate_lean_env_supplement.py))
 - Per-round CSVs & snapshots: `mh_seed42_full_per_round.csv`, `lb_seed42_full_per_round.csv`, `snapshots_seed42.json`, `mh_seed101_2000r_per_round.csv`, `lb_seed101_2000r_per_round.csv`, `mh_seed2024_2000r_per_round.csv`, `lb_seed2024_2000r_per_round.csv`, `ec_only_seed42_2000r_per_round.csv`, `ec_only_snapshots_seed42.json`, `crypto_plaintext_50r_per_round.csv`, `crypto_aes_ccm_50r_per_round.csv`.
 
-### 8 nhóm biểu đồ cốt lõi (`docs/figures/`)
+### 8 nhóm biểu đồ cốt lõi + 7 biểu đồ môi trường đồng bộ `0,002 J` (`docs/figures/`)
 1. [lean_fig1_network_lifetime.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig1_network_lifetime.png)
 2. [lean_fig2_energy_and_breakdown.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig2_energy_and_breakdown.png)
 3. [lean_fig3_connectivity.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig3_connectivity.png)
@@ -92,7 +98,8 @@
 6. [lean_fig6_energy_hole.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig6_energy_hole.png)
 7. [lean_fig7_relay_load_balancing.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig7_relay_load_balancing.png)
 8. [lean_fig8_aes_ccm_overhead.png](file:///d:/wsn-simulator_beta/docs/figures/lean_fig8_aes_ccm_overhead.png)
-*(Cùng các hình kiến trúc/minh họa hợp lệ: `hinh_2_1_bfs_flowchart.png`, `hinh_3_2_topology_500_nodes.png`, `hinh_3_3_route_sensor_10.png`, `hinh4_lb_ecmhr_detour_example.png`, `hinh_3_4_env_pipeline.png`, `hinh_4_7_elqi_100_zones_fixed.png`).*
+9. Bộ 7 hình môi trường đồng bộ `0,002 J` (chữ rõ, đã loại bỏ lỗi ký tự `□□□`): [hinh_4_2_network_env_impact.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_2_network_env_impact.png), [hinh_4_3_elqi_routing_impact_way1.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_3_elqi_routing_impact_way1.png), [hinh_4_5_env_5_heatmaps.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_5_env_5_heatmaps.png), [hinh_4_9_env_5_timeseries.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_9_env_5_timeseries.png), [hinh_4_7_elqi_100_zones_fixed.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_7_elqi_100_zones_fixed.png), [hinh_4_6_degradation_map_fixed.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_6_degradation_map_fixed.png), [hinh_4_8_confidence_map_fixed.png](file:///d:/wsn-simulator_beta/docs/figures/hinh_4_8_confidence_map_fixed.png).
+*(Cùng 5 hình kiến trúc/lưu đồ chuẩn: `hinh_2_1_bfs_flowchart.png`, `hinh_3_2_topology_500_nodes.png`, `hinh_3_3_route_sensor_10.png`, `hinh4_lb_ecmhr_detour_example.png`, `hinh_3_4_env_pipeline.png`).*
 
 ### Báo cáo hoàn chỉnh
 - [BAO_CAO_DO_AN_HOAN_CHINH.md](file:///d:/wsn-simulator_beta/docs/BAO_CAO_DO_AN_HOAN_CHINH.md)

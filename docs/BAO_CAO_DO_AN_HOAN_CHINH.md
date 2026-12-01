@@ -56,6 +56,8 @@ Trọng tâm nghiên cứu thứ nhất là đánh giá định lượng giao th
 
 Trọng tâm nghiên cứu thứ hai là tích hợp và định lượng chi phí cơ chế bảo mật nhẹ đầu-cuối **AES-128-CCM-8** (thẻ xác thực 8 bytes, AAD 12 bytes, Nonce 13 bytes tái tạo tất định 0-byte overhead). Thực nghiệm 50 rounds ($25.000$ gói tin) có năng lượng nền $0,002\text{ J/round}$ cho thấy AES-128-CCM-8 giữ nguyên **PDR = $100,00\%$** ($0$ lỗi xác thực), làm tăng năng lượng vô tuyến **+$12,50\%$** ($169,19\text{ J}$ vs $150,39\text{ J}$ do tải trọng truyền sóng tăng từ $64\text{ B}$ lên $72\text{ B}$), tăng tổng năng lượng hệ thống **+$9,38\%$** ($219,19\text{ J}$ vs $200,39\text{ J}$), tăng độ trễ đầu-cuối **+$8,89\%$** (+$1,086\text{ ms}$) và chỉ tiêu tốn **$0,3600\text{ mJ}$** năng lượng CPU mật mã ($\sim 0,00016\%$ tổng năng lượng).
 
+Ở lớp ứng dụng, dữ liệu đo từ 5 loại cảm biến được chuẩn hóa thông qua chuỗi xử lý **IDW ($p=2$, lưới $70 \times 70$)** kết hợp **Chỉ số Chất lượng Môi trường Sống ELQI** (trọng số EPI, 100 phân khu quản lý `Z001–Z100`), theo dõi suy giảm tuần $\Delta\text{ELQI}$ và độ tin cậy nội suy $C(z,t)$. Kết quả tích hợp `LB-ECMHR + AES-128-CCM-8` trên cấu hình chính thức $E_{basal} = 0,002\text{ J/round}$ cho thấy toàn bộ $100/100$ phân khu đạt độ tin cậy cao $79,2\% - 94,2\%$ trong suốt $192$ giờ quan trắc, điểm ELQI trung bình $87,81$ điểm ($95$ khu Rất tốt, $5$ khu Tốt tại vùng công nghiệp Đông Bắc), và duy trì thu thập hợp lệ $504.769$ gói tin qua 2.500 rounds (+$4,26\%$ so với `Minimum-Hop + AES`).
+
 ---
 
 ## MỤC LỤC
@@ -69,18 +71,33 @@ Trọng tâm nghiên cứu thứ hai là tích hợp và định lượng chi ph
   - 2.2. Mô hình năng lượng bậc nhất và năng lượng nền
   - 2.3. Định tuyến đa chặng: Minimum-Hop (BFS) và LB-ECMHR
   - 2.4. Bảo mật gói tin nhẹ AES-128-CCM-8 và bộ chỉ số đánh giá hiệu năng
-  - 2.5. Mô hình dữ liệu môi trường, nội suy IDW và chỉ số ELQI (lớp ứng dụng)
+  - 2.5. Dữ liệu môi trường và nội suy không gian
+    - 2.5.1. Sinh dữ liệu môi trường tổng hợp không gian – thời gian
+    - 2.5.2. Thuật toán nội suy IDW (*Inverse Distance Weighting*)
+    - 2.5.3. Bản đồ nhiệt (*Heatmap*) và cơ chế lọc dữ liệu tươi
+  - 2.6. Chỉ số Chất lượng Môi trường Sống (ELQI)
+    - 2.6.1. Chuẩn hóa chỉ số thành phần
+    - 2.6.2. Công thức tổng hợp ELQI và trọng số EPI
+    - 2.6.3. Phân loại chất lượng sống theo ELQI
+    - 2.6.4. Phân vùng quản lý, độ tin cậy dữ liệu và đánh giá suy giảm
 - **CHƯƠNG 3. PHƯƠNG PHÁP NGHIÊN CỨU VÀ THIẾT KẾ MÔ HÌNH**
   - 3.1. Kiến trúc mô phỏng tổng thể và mô hình Topology 500 nút
   - 3.2. Thiết kế thuật toán định tuyến LB-ECMHR và biến thể đối chứng EC-only
   - 3.3. Thiết kế cơ chế mã hóa có xác thực đầu-cuối AES-128-CCM-8
-  - 3.4. Quy trình thu thập dữ liệu và minh họa lớp ứng dụng môi trường
+  - 3.4. Quy trình xử lý dữ liệu môi trường (*Environment Pipeline*)
+    - 3.4.1. Luồng xử lý 8 bước từ đo lường đến phân tích ELQI
+    - 3.4.2. Mô hình hóa kịch bản biến thiên môi trường theo chu kỳ và tính độc lập RNG
 - **CHƯƠNG 4. THIẾT LẬP THỰC NGHIỆM, KẾT QUẢ VÀ THẢO LUẬN**
   - 4.1. Bộ tham số hệ thống thực nghiệm và thuyết minh lựa chọn
   - 4.2. Kế hoạch thực nghiệm, kiểm thử phần mềm và kiểm chứng ban đầu
   - 4.3. Kết quả đối chứng chính: Minimum-Hop vs LB-ECMHR (Seed 42 toàn vòng đời & đa seed)
   - 4.4. Phân tích chuyên sâu Energy Hole, bóc tách EC-only và cân bằng tải chuyển tiếp
-  - 4.5. Đánh giá chi phí thực nghiệm của AES-128-CCM-8 và minh họa ứng dụng ELQI
+  - 4.5. Đánh giá chi phí thực nghiệm của cơ chế mã hóa AES-128-CCM-8
+  - 4.6. Đánh giá chất lượng thu thập dữ liệu môi trường, nội suy IDW và chỉ số ELQI
+    - 4.6.1. Ảnh hưởng của giao thức định tuyến đến sản lượng mẫu theo loại cảm biến và vùng khoảng cách
+    - 4.6.2. Tác động kép của định tuyến và AES-128-CCM-8 đến chỉ số ELQI và độ phủ quan trắc
+    - 4.6.3. Kết quả nội suy không gian IDW 5 thông số môi trường và chuỗi thời gian 8 ngày tại Sink
+    - 4.6.4. Bản đồ ELQI 100 phân khu, xu hướng suy giảm tuần $\Delta\text{ELQI}$ và độ tin cậy dữ liệu
 - **CHƯƠNG 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN**
   - 5.1. Kết luận khoa học
   - 5.2. Hạn chế của nghiên cứu và hướng phát triển tiếp theo
@@ -103,7 +120,13 @@ Trọng tâm nghiên cứu thứ hai là tích hợp và định lượng chi ph
 - **Hình 4.6.** Phân tích Energy Hole: Năng lượng còn lại theo khoảng cách tới Sink tại cùng số round và các cột mốc (Seed 42).
 - **Hình 4.7.** Phân tích cân bằng tải chuyển tiếp: Phân bố tải vùng 1-hop, Peak Relay Load và Relay Load CV giữa Minimum-Hop, EC-only và LB-ECMHR (Seed 42).
 - **Hình 4.8.** Đánh giá chi phí thực nghiệm của AES-128-CCM-8 so với Plaintext (50 rounds, có $E_{basal} = 0,002\text{ J/round}$).
-- **Hình 4.9.** Minh họa lớp ứng dụng: Bản đồ Chỉ số Chất lượng Sống ELQI trên 100 phân khu tại Round 192.
+- **Hình 4.9.** Ảnh hưởng của định tuyến đến thu thập dữ liệu môi trường theo 5 loại cảm biến và 4 vùng khoảng cách địa lý ($E_{basal} = 0,002\text{ J/round}$).
+- **Hình 4.10.** Tác động của định tuyến và AES-128-CCM-8 đến chỉ số ELQI và tỷ lệ phân khu đạt chuẩn tin cậy qua 2.500 rounds.
+- **Hình 4.11.** Bản đồ nhiệt nội suy không gian IDW 5 thông số môi trường tại Sink (Round 192, cấu hình $0,002\text{ J/round}$).
+- **Hình 4.12.** Chuỗi thời gian 5 chỉ số môi trường thu nhận tại Sink trong 192 giờ liên tục (kèm dải phân vị P10–P90).
+- **Hình 4.13.** Bản đồ Chỉ số Chất lượng Sống ELQI trên 100 phân khu quan trắc ($10 \times 10$ Zones, trọng số EPI) tại Round 192.
+- **Hình 4.14.** Bản đồ xu hướng suy giảm chất lượng môi trường $\Delta\text{ELQI}$ so với 7 ngày trước ($10 \times 10$ Zones).
+- **Hình 4.15.** Bản đồ mức độ tin cậy dữ liệu nội suy (Confidence Map $10 \times 10$ Zones) tại Round 192.
 
 ---
 
@@ -111,12 +134,15 @@ Trọng tâm nghiên cứu thứ hai là tích hợp và định lượng chi ph
 
 - **Bảng 2.1.** Định nghĩa các trạng thái năng lượng của nút cảm biến.
 - **Bảng 2.2.** Các chỉ số đánh giá hiệu năng hệ thống mạng WSN.
-- **Bảng 2.3.** Bảng quy đổi tỷ lệ trọng số chuẩn hóa từ khung EPI cho 5 loại cảm biến.
+- **Bảng 2.3.** Phân bổ 5 nhóm cảm biến, miền giá trị vật lý và sai số đo lường chuẩn.
+- **Bảng 2.4.** Bảng quy đổi tỷ lệ trọng số chuẩn hóa từ khung EPI cho 5 loại cảm biến.
+- **Bảng 2.5.** Thang phân loại mức độ chất lượng môi trường sống theo điểm ELQI.
 - **Bảng 4.1.** Bộ tham số cấu hình hệ thống thực nghiệm (`config.yaml`).
 - **Bảng 4.2.** Kết quả đối chứng chính giữa Minimum-Hop và LB-ECMHR (Seed 42: toàn vòng đời và các lát cắt Round 1.000, Round 2.000).
 - **Bảng 4.3.** Kiểm chứng ổn định trên 3 random seeds (Seeds 42, 101, 2024 tại mốc 2.000 rounds).
 - **Bảng 4.4.** Thí nghiệm bóc tách đóng góp cân bằng tải: Minimum-Hop vs EC-only vs LB-ECMHR (Seed 42, 2.000 rounds).
 - **Bảng 4.5.** Kết quả đối chứng chi phí bảo mật giữa Plaintext và AES-128-CCM-8 (Seed 42, LB-ECMHR, 50 rounds).
+- **Bảng 4.6.** Tổng hợp tác động của định tuyến và AES-128-CCM-8 đến chất lượng quan trắc ELQI qua 2.500 rounds ($E_{basal} = 0,002\text{ J/round}$).
 
 ---
 
@@ -232,22 +258,95 @@ Từ **Hình 2.1**, có thể thấy BFS chỉ cập nhật tuyến khi một n�
 
 Lưu ý phương pháp luận quan trọng ở **Bảng 2.2**: chỉ số **Relay Load CV** được đo trên **tập nút cố định** (đặc biệt là tập $26$ nút thuộc vành đai 1-hop quanh Sink và toàn bộ $500$ nút) trong **cùng cửa sổ thời gian** (Round 1.000 và Round 2.000) để loại bỏ sai lệch do khác nhau về tập nút đang hoạt động (*active relay bias*).
 
-## 2.5. Mô hình dữ liệu môi trường, nội suy IDW và chỉ số ELQI (lớp ứng dụng)
+## 2.5. Dữ liệu môi trường và nội suy không gian
 
-Ở tầng ứng dụng, 500 cảm biến đại diện cho 5 loại thông số môi trường (`temperature`, `humidity`, `pm25`, `wind`, `water_quality`, 100 nút/loại) biến thiên theo quá trình tự hồi quy $\text{AR}(1)$ với $\rho = 0,72$ và chu kỳ 24 giờ. Các mẫu đo nhận hợp lệ (sau giải mã xác thực) tại Sink trong cửa sổ độ tươi $6\text{ rounds}$ được nội suy trên lưới $70 \times 70$ bằng phương pháp **IDW ($p = 2$)** và tổng hợp thành **Chỉ số Chất lượng Môi trường Sống ELQI** trên 100 phân khu ($200 \times 200\text{ m}$). Trọng số thành phần được quy đổi chuẩn hóa từ khung chỉ số **EPI** (Block et al., 2024) như trình bày ở **Bảng 2.3**.
+### 2.5.1. Sinh dữ liệu môi trường tổng hợp không gian – thời gian
 
-**Bảng 2.3.** Bảng quy đổi tỷ lệ trọng số chuẩn hóa từ khung EPI cho 5 loại cảm biến
+Để đánh giá chất lượng dịch vụ quan trắc tại trạm thu trung tâm một cách toàn diện, bộ dữ liệu môi trường gồm 5 thông số (`temperature`, `humidity`, `pm25`, `wind`, `water_quality`) được mô hình hóa theo không gian hai chiều và chuỗi thời gian với quy ước **1 round mô phỏng = 1 giờ thực tế** ($24\text{ rounds/ngày}$, $168\text{ rounds/tuần}$). Toàn bộ $N = 500$ cảm biến được phân bổ đồng đều thành 5 nhóm chuyên biệt ($100\text{ nút/nhóm}$) với miền giá trị vật lý và sai số đo lường nêu trong **Bảng 2.3**.
 
-| Loại cảm biến | Nhóm chỉ số tham chiếu trong EPI | Trọng số gốc | Trọng số chuẩn hóa $P_i$ |
+**Bảng 2.3.** Phân bổ 5 nhóm cảm biến, miền giá trị vật lý và sai số đo lường chuẩn
+
+| Loại cảm biến (`sensor_type`) | Số lượng nút | Đơn vị đo | Miền giới hạn (`bounds`) | Độ lệch chuẩn nhiễu ($\sigma$) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Nhiệt độ (`temperature`)** | $100$ nút | $^\circ\text{C}$ | $[18,0,\; 45,0]\,^\circ\text{C}$ | $0,30\,^\circ\text{C}$ |
+| **Độ ẩm không khí (`humidity`)** | $100$ nút | $\%$ | $[20,0,\; 100,0]\,\%$ | $0,80\,\%$ |
+| **Bụi mịn (`pm25`)** | $100$ nút | $\mu\text{g/m}^3$ | $[0,0,\; 200,0]\,\mu\text{g/m}^3$ | $2,50\,\mu\text{g/m}^3$ |
+| **Tốc độ gió (`wind`)** | $100$ nút | $\text{m/s}$ | $[0,0,\; 15,0]\,\text{m/s}$ | $0,25\,\text{m/s}$ |
+| **Chất lượng nước (`water_quality`)** | $100$ nút | $\text{điểm}$ | $[0,0,\; 100,0]\,\text{điểm}$ | $1,00\,\text{điểm}$ |
+
+Như trình bày ở **Bảng 2.3**, mỗi nhóm cảm biến đều bị ràng buộc trong giới hạn vật lý thực tế và chịu tác động của nhiễu quá trình lẫn nhiễu phép đo. Giá trị thực tế $Y_i(r)$ tại cảm biến $i$ ở round $r$ tuân theo quá trình tự hồi quy bậc nhất **$\text{AR}(1)$** kết hợp trường không gian Gaussian 2D và biến thiên chu kỳ:
+$$X_i(r) = \rho X_i(r - 1) + (1 - \rho)\,\mu_i(r) + \eta_{process, i}(r)$$
+$$Y_i(r) = \text{clip}\big(X_i(r) + \eta_{meas, i}(r),\; Y_{\min}, Y_{\max}\big)$$
+trong đó giá trị mục tiêu $\mu_i(r)$ tại tọa độ chuẩn hóa $(u, v) = (x_i / 2000, y_i / 2000)$ tích hợp 4 yếu tố:
+- **Trường không gian Gaussian 2D:** $G(u, v; c_x, c_y, s_x, s_y) = \exp\!\big(-\frac{1}{2}[(\frac{u - c_x}{s_x})^2 + (\frac{v - c_y}{s_y})^2]\big)$ mô hình hóa 5 vùng đặc trưng địa lý: khu công nghiệp phát thải cao ở Đông Bắc $(1560\text{ m}, 1360\text{ m})$, trục giao thông $(600\text{ m}, 840\text{ m})$, đảo nhiệt đô thị Đông Nam $(1400\text{ m}, 660\text{ m})$, công viên cây xanh Tây Bắc $(800\text{ m}, 1500\text{ m})$ và hai điểm xả thải nguồn nước phía Bắc $(1600\text{ m}, 1440\text{ m})$ và $(400\text{ m}, 1600\text{ m})$.
+- **Chu kỳ ngày–đêm 24 giờ và biến động tuần:** Pha ngày–đêm $\phi(r) = \frac{2\pi(h - 8)}{24}$ ($h = (r - 1) \bmod 24$, nhiệt độ đạt đỉnh lúc 14:00 và cực tiểu lúc 02:00, độ ẩm biến thiên ngược pha), hai đỉnh giao thông vào 08:00 và 18:00 cùng đợt ô nhiễm giữa tuần (*Pollution Episode*) quanh ngày thứ 3 – thứ 4.
+- **Quán tính thời gian $\rho = 0,72$:** Giá trị môi trường giờ hiện tại phụ thuộc khoảng $72\%$ vào trạng thái giờ liền trước, tạo chuyển biến vật lý mượt mà thay vì dao động rời rạc phi thực tế.
+- **Nhiễu quá trình và nhiễu phép đo ($\eta_{process}, \eta_{meas}$):** Phân bố chuẩn $\mathcal{N}(0, \sigma^2)$ đặc trưng cho sai số cảm biến thực địa.
+
+### 2.5.2. Thuật toán nội suy IDW (*Inverse Distance Weighting*)
+
+Do mỗi thông số chỉ có $100$ nút cảm biến phân bố rải rác trên diện tích $4\text{ km}^2$, trạm thu Sink sử dụng phương pháp nội suy xác định **IDW** của Shepard (1968) để ước lượng giá trị tại các vị trí không đặt trực tiếp cảm biến:
+$$\hat{Z}_k(x_0, y_0, t) = \frac{\sum_{i \in \mathcal{S}_k(t)} w_i \cdot z_i}{\sum_{i \in \mathcal{S}_k(t)} w_i}, \qquad w_i = \frac{1}{\max\big(d((x_0, y_0), (x_i, y_i)),\, \epsilon\big)^p}$$
+trong đó $d((x_0, y_0), (x_i, y_i)) = \sqrt{(x_0 - x_i)^2 + (y_0 - y_i)^2}$ là khoảng cách Euclid tới cảm biến thứ $i$, $\mathcal{S}_k(t)$ là tập cảm biến loại $k$ còn dữ liệu tươi tại Sink, và $p = 2$ là hệ số lũy thừa. Theo quy luật nghịch đảo bình phương khoảng cách, cảm biến ở xa gấp đôi có trọng số ảnh hưởng giảm $2^2 = 4$ lần, bảo đảm bề mặt nội suy bám sát điểm nóng cục bộ mà vẫn mượt theo không gian (Li & Heap, 2014).
+
+### 2.5.3. Bản đồ nhiệt (*Heatmap*) và cơ chế lọc dữ liệu tươi
+
+Từ các mẫu đo hợp lệ thu nhận tại Sink trong cửa sổ độ tươi tối đa $\Delta r_{fresh} = 6\text{ rounds}$, bộ nội suy IDW dựng lưới $70 \times 70$ điểm phủ kín vùng $2.000 \times 2.000\text{ m}$ cho từng thông số môi trường. Một nguyên tắc thiết kế cốt lõi là **mọi gói tin bị rớt trên đường truyền hoặc thất bại trong bước xác thực AES-128-CCM-8 (`CRYPTO_AUTH_FAILED`) đều bị loại bỏ hoàn toàn**, bảo đảm bản đồ nhiệt phản ánh trung thực tác động của tầng mạng và bảo mật.
+
+## 2.6. Chỉ số Chất lượng Môi trường Sống (ELQI)
+
+### 2.6.1. Chuẩn hóa chỉ số thành phần
+
+Vì 5 thông số có đơn vị đo và ngưỡng đánh giá hoàn toàn khác nhau, mỗi giá trị ước lượng $\hat{Z}_k$ tại từng phân khu được quy đổi về cùng thang điểm chất lượng $S_k \in [0, 100]$:
+- **Hàm miền tối ưu (`optimal_range` – áp dụng cho Nhiệt độ, Độ ẩm, Tốc độ gió):** Đạt $100$ điểm khi nằm trong vùng lý tưởng (nhiệt độ $22 - 30^\circ\text{C}$, độ ẩm $40 - 70\%$, gió $0,5 - 5,0\text{ m/s}$) và giảm tuyến tính về $0$ điểm khi chạm biên khắc nghiệt ($[15, 42]^\circ\text{C}$, $[20, 95]\%$, $[0, 12]\text{ m/s}$).
+- **Hàm nội suy từng đoạn (`breakpoints` – áp dụng cho Bụi mịn $\text{PM}_{2.5}$):** Nội suy tuyến tính từng đoạn theo các ngưỡng khuyến nghị chất lượng không khí của WHO (2021) và QCVN ($0 \to 100$; $15 \to 90$; $35 \to 70$; $55 \to 50$; $100 \to 20$; $200\,\mu\text{g/m}^3 \to 0$ điểm).
+- **Điểm trực tiếp (`direct_score` – áp dụng cho Chất lượng nước):** Biểu diễn trực tiếp trên thang điểm $[0, 100]$.
+
+### 2.6.2. Công thức tổng hợp ELQI và trọng số EPI
+
+Tại mỗi phân khu quản lý $z$, khi có đủ tối thiểu $M_{\min} = 3$ trên $5$ loại chỉ số khả dụng trong cửa sổ độ tươi $6\text{ rounds}$, **Chỉ số Chất lượng Môi trường Sống (ELQI)** được tính theo trung bình có trọng số chuẩn hóa:
+$$\text{ELQI}(z, t) = \frac{\sum_{i \in \text{available}} P_i \cdot S_i(z, t)}{\sum_{i \in \text{available}} P_i}$$
+Để thiết lập bộ trọng số $P_i$ có cơ sở khoa học, nghiên cứu tham chiếu khung trọng số của **Chỉ số Hiệu suất Môi trường toàn cầu (EPI – Environmental Performance Index)** do Đại học Yale công bố (Block et al., 2024) và quy đổi chuẩn hóa từ tổng $67,5\%$ của 5 nhóm tương ứng về $100,0\%$ theo công thức $P_i = \frac{w_i}{67,5\%} \times 100\%$ (**Bảng 2.4**).
+
+**Bảng 2.4.** Bảng quy đổi tỷ lệ trọng số chuẩn hóa từ khung EPI cho 5 loại cảm biến
+
+| Loại cảm biến | Nhóm chỉ số tham chiếu trong EPI | Trọng số gốc $w_i$ | Trọng số chuẩn hóa $P_i$ |
 | :--- | :--- | :---: | :---: |
 | **Nhiệt độ (`temperature`)** | Climate Change | $30,0\%$ | **$44,4\%$ ($0,444$)** |
 | **Bụi mịn (`pm25`)** | Air Quality (PM2.5) | $17,0\%$ | **$25,2\%$ ($0,252$)** |
-| **Chất lượng nước (`water_quality`)** | Drinking Water + Wastewater | $9,0\%$ | **$13,3\%$ ($0,133$)** |
+| **Chất lượng nước (`water_quality`)** | Drinking Water ($5\%$) + Wastewater ($4\%$) | $9,0\%$ | **$13,3\%$ ($0,133$)** |
 | **Tốc độ gió (`wind`)** | Air Pollution Trend | $6,0\%$ | **$9,0\%$ ($0,090$)** |
-| **Độ ẩm (`humidity`)** | Forests + Bioclimatic Resilience | $5,5\%$ | **$8,1\%$ ($0,081$)** |
+| **Độ ẩm (`humidity`)** | Forests ($5\%$) + Bioclimatic Resilience ($0,5\%$) | $5,5\%$ | **$8,1\%$ ($0,081$)** |
 | **Tổng cộng** | — | **$67,5\%$** | **$100,0\%$ ($1,000$)** |
 
-**Bảng 2.3** bảo đảm lớp ứng dụng sử dụng bộ trọng số cân đối phản ánh mức độ tác động của nhiệt độ và bụi mịn đến chất lượng môi trường sống đô thị, đồng thời liên kết chặt chẽ chất lượng truyền dẫn tầng mạng với độ tin cậy bản đồ quan trắc tại Sink.
+Như thể hiện ở **Bảng 2.4**, bộ trọng số được cấu hình đồng bộ trực tiếp vào `environment.living_quality.weights` trong `config.yaml`, phản ánh ưu thế chi phối của nhiệt độ ($44,4\%$) và bụi mịn $\text{PM}_{2.5}$ ($25,2\%$) trong đánh giá chất lượng môi trường sống đô thị.
+
+### 2.6.3. Phân loại chất lượng sống theo ELQI
+
+Điểm số ELQI tại từng phân khu được ánh xạ sang 5 bậc phân loại chất lượng môi trường sống và ngưỡng cảnh báo tự động theo **Bảng 2.5**.
+
+**Bảng 2.5.** Thang phân loại mức độ chất lượng môi trường sống theo điểm ELQI
+
+| Khoảng điểm ELQI | Mức phân loại | Ngưỡng cảnh báo hệ thống |
+| :---: | :--- | :--- |
+| $\ge 80$ | **Rất tốt** | Môi trường trong lành, an toàn. |
+| $65 - 79,9$ | **Tốt** | Chất lượng môi trường đạt chuẩn sinh hoạt. |
+| $50 - 64,9$ | **Trung bình** | Xuất hiện dấu hiệu suy giảm cục bộ, cần theo dõi. |
+| $35 - 49,9$ | **Kém** | Kích hoạt cảnh báo mức `WARNING`. |
+| $< 35$ | **Rất kém** | Kích hoạt báo động khẩn cấp mức `CRITICAL`. |
+
+Thang đo rời rạc ở **Bảng 2.5** giúp người vận hành khoanh vùng trực quan những phân khu chịu áp lực ô nhiễm cục bộ và kích hoạt cảnh báo sớm ngay khi điểm ELQI vượt ngưỡng cho phép.
+
+### 2.6.4. Phân vùng quản lý, độ tin cậy dữ liệu và đánh giá suy giảm
+
+Vùng quan trắc $2.000 \times 2.000\text{ m}$ được chia đều thành lưới $10 \times 10$ gồm **100 phân khu** (`Z001`–`Z100`, mỗi ô $200 \times 200\text{ m}$). Để chống báo động giả khi mạng bị mất gói hoặc dữ liệu đã cũ, mỗi phân khu $z$ được tính kèm **Độ tin cậy dữ liệu đa thành phần $C(z, t) \in [0, 1]$** dựa trên 3 yếu tố:
+- **Độ gần không gian ($C_{spatial, k}$, $50\%$):** $C_{spatial, k}(z, t) = \text{clip}\big(1 - d_{\min, k}(z, t) / 450\text{ m},\; 0,\; 1\big)$, với $R_{sup} = 450\text{ m}$.
+- **Độ tươi mới dữ liệu ($C_{fresh, k}$, $25\%$):** $C_{fresh, k}(z, t) = \text{clip}\big(1 - \Delta r_k(z, t) / (6 + 1),\; 0,\; 1\big)$, trong đó $\Delta r_k = t - r_{\text{latest}}$ là độ trễ tuổi dữ liệu.
+- **Tỷ lệ giao gói thành công ($C_{delivery, k}$, $25\%$):** Tỷ lệ gói nhận thành công trên tổng gói sinh ra của loại cảm biến $k$ trong 6 giờ gần nhất.
+
+Độ tin cậy tổng hợp được tính theo công thức:
+$$C(z, t) = \left(\frac{1}{5}\sum_{k=1}^{5}\big[0,50\,C_{spatial, k} + 0,25\,C_{fresh, k} + 0,25\,C_{delivery, k}\big]\right) \times \frac{|\mathcal{A}(z, t)|}{5}$$
+Khi $C(z, t) < 0,45$ (`low_confidence_threshold`), phân khu bị gắn cờ **`DATA Alert`** (*Độ tin cậy dữ liệu thấp*). Đồng thời, hệ thống theo dõi xu hướng biến đổi theo chu kỳ tuần (`lookback_rounds = 168`) thông qua độ lệch $\Delta\text{ELQI}(z, t) = \text{ELQI}(z, t) - \text{ELQI}(z, t - 168)$, tự động phát cảnh báo suy giảm đáng kể khi $\Delta\text{ELQI} \le -8,0$ điểm (và suy giảm nghiêm trọng khi $\le -15,0$ điểm) với điều kiện phân khu đạt chuẩn tin cậy $C \ge 0,45$.
 
 ---
 
@@ -289,14 +388,22 @@ Hệ thống thực thi **AES-128-CCM-8** đầu-cuối trong `PacketCrypto`:
 - **Nonce tất định không tốn băng thông:** $\text{Nonce (13 B)} = \text{source\_id (4 B)} \;\|\; \text{sequence\_number (8 B)} \;\|\; \texttt{0x00}$ được tái tạo tại cả nguồn và Sink từ số thứ tự gói tin đơn điệu, tiết kiệm $13\text{ bytes}$ băng thông vô tuyến.
 - **Tách bạch năng lượng CPU và vô tuyến:** Năng lượng CPU mật mã $E_{cpu} = 12\text{ B} \times 1,2\text{ nJ/B} = 14,4\text{ nJ/gói}$ chỉ trừ vào nút nguồn và hạch toán riêng trong biến `crypto_cpu_energy_j`, không cộng gộp vào `radio_energy_consumed_j`. Nếu thẻ xác thực hoặc AAD bị sai lệch, Sink hủy gói tin với mã lỗi thống nhất `CRYPTO_AUTH_FAILED`.
 
-## 3.4. Quy trình thu thập dữ liệu và minh họa lớp ứng dụng môi trường
+## 3.4. Quy trình xử lý dữ liệu môi trường (*Environment Pipeline*)
 
-Luồng xử lý dữ liệu môi trường gồm 8 bước khép kín từ cảm biến đến Sink được minh họa trong **Hình 3.4**. Điểm then chốt của quy trình là cơ chế **lọc xác thực tại Bước 4 và Bước 5**: mọi gói tin bị mất do `NO_ROUTE`, cạn pin hoặc lỗi `CRYPTO_AUTH_FAILED` đều bị loại khỏi tập `Received`, bảo đảm bản đồ nội suy IDW và điểm số ELQI phản ánh đúng tình trạng truyền thông thực tế của tầng mạng.
+### 3.4.1. Luồng xử lý 8 bước từ đo lường đến phân tích ELQI
+
+Toàn bộ vòng đời của một mẫu đo môi trường từ lúc khởi tạo tại cảm biến đến khi hình thành bản đồ chất lượng sống ELQI và bản đồ suy giảm tại Sink được tổ chức thành 8 bước khép kín như minh họa trong **Hình 3.4**.
 
 ![Hình 3.4: Luồng xử lý dữ liệu môi trường 8 bước](figures/hinh_3_4_env_pipeline.png)  
 *Hình 3.4. Quy trình xử lý dữ liệu môi trường 8 bước từ khởi tạo mẫu đo đến nội suy IDW và đánh giá ELQI tại Sink.*
 
-Qua kiểm chứng 50 rounds trên `Seed 42` (`LB-ECMHR`, tắt crypto), bật hay tắt mô-đun sinh dữ liệu môi trường (`environment.enabled = True` vs `False`) cho kết quả tầng mạng giống hệt nhau tuyệt đối ($25.000$ gói giao thành công, $0$ mất gói, $E_{radio} = 150,394104\text{ J}$, $E_{basal} = 50,000000\text{ J}$), xác nhận lớp ứng dụng hoàn toàn không gây sai lệch kết quả định tuyến.
+Như thể hiện trong **Hình 3.4**, điểm then chốt của pipeline nằm ở Bước 4 và Bước 5: bộ thu thập `EnvironmentalDataCollector` tách riêng hoàn toàn hai danh sách bản ghi gồm **dữ liệu sinh ra tại nguồn (`Generated`)** và **dữ liệu nhận hợp lệ tại Sink (`Received`)**. Mọi gói tin bị rớt do `NO_ROUTE`, cạn pin truyền dẫn (`TX_ENERGY_INSUFFICIENT`) hoặc sai lệch chữ ký xác thực `AES-128-CCM-8` (`CRYPTO_AUTH_FAILED`) đều bị loại khỏi tập `Received`. Do đó, bất kỳ sự đứt gãy nào ở tầng định tuyến hay suy giảm độ tin cậy bảo mật đều phản ánh trung thực lên bước nội suy IDW (Bước 6), tính điểm ELQI (Bước 7) và độ tin cậy của từng phân khu (Bước 8).
+
+### 3.4.2. Mô hình hóa kịch bản biến thiên môi trường theo chu kỳ và tính độc lập RNG
+
+Mô-đun sinh dữ liệu `EnvironmentalDataGenerator` sử dụng bộ sinh số ngẫu nhiên độc lập (`seed_offset = 10000`) tách biệt hoàn toàn khỏi RNG khởi tạo vị trí topology, đảm bảo việc bật hay tắt phân hệ môi trường không làm thay đổi cấu trúc đồ thị mạng. Với quy ước `1 round = 1 giờ mô phỏng`, kịch bản môi trường tái hiện đồng thời chu kỳ ngày–đêm 24 giờ, hai đỉnh ô nhiễm giao thông lúc 08:00 và 18:00, đợt ô nhiễm giữa tuần và quán tính $\text{AR}(1)$ ($\rho = 0,72$). Khi một nút mất kết nối về Sink vượt quá `freshness_max_rounds = 6` giờ, hệ thống tự động hạ dần điểm thành phần $C_{fresh}$ và đánh dấu `DATA Alert` thay vì sử dụng số liệu quá hạn gây sai lệch bản đồ cảnh báo.
+
+Qua kiểm chứng 50 rounds trên `Seed 42` (`LB-ECMHR`, tắt crypto), việc bật hay tắt mô-đun sinh dữ liệu môi trường (`environment.enabled = True` vs `False`) cho kết quả tầng mạng giống hệt nhau tuyệt đối ($25.000$ gói giao thành công, $0$ mất gói, $E_{radio} = 150,394104\text{ J}$, $E_{basal} = 50,000000\text{ J}$), xác nhận tính tách bạch hoàn toàn giữa lớp ứng dụng và tầng định tuyến/năng lượng.
 
 ---
 
@@ -461,9 +568,7 @@ Kết hợp số liệu ở **Bảng 4.4** và đồ thị **Hình 4.7**, có th
 2. **Đóng góp riêng của nhóm cơ chế cân bằng tải (`LB-ECMHR` vs `EC-only`):** Khi bật theo dõi tải trượt $W=24$, trễ kép *hysteresis* và đi vòng $\Delta H = 1$, **LB-ECMHR** giảm tiếp **Peak Relay Load 1-hop thêm $-21,1\%$ tại Round 1.000** ($38.418$ vs $48.690$) và **$-22,7\%$ tại Round 2.000** ($44.633$ vs $57.766$; tức giảm **$-52,4\%$** so với Minimum-Hop), đồng thời ép hệ số biến thiên tải trên tập cố định 26 nút 1-hop (**Hình 4.7(a, c)**) giảm từ $0,7241$ (`EC-only`) xuống chỉ còn **$0,5719$** (**$-21,0\%$** so với `EC-only` và **$-39,8\%$** so với `Minimum-Hop`). Trên **Hình 4.7(a)**, đường tải 1-hop của LB-ECMHR phẳng rõ rệt nhất và không còn bất kỳ nút nào có tải $= 0$ hay vọt đỉnh $> 45.000$ gói. Ngoài ra, ở Round 1.000 với cùng $500.000$ gói tin giao được, `LB-ECMHR` còn tiêu tốn ít năng lượng vô tuyến hơn `EC-only` ($3.052,14\text{ J}$ vs $3.138,70\text{ J}$).
 3. **Đánh đổi nhỏ ở giai đoạn suy giảm (`R1.090 - R2.000`):** Tại Round 2.000, `EC-only` giao được $575.711$ gói (cao hơn $554.809$ của `LB-ECMHR`) và giữ `Func50 = 1.118` (so với $1.090$), vì $12.646$ gói đi vòng $\Delta H = 1$ của LB-ECMHR làm nhóm nút 1-hop/2-hop tiêu thụ năng lượng đồng đều hơn và vượt ngưỡng cắt Giai đoạn 2 sớm hơn $28$ rounds. Dù vậy, LB-ECMHR vẫn giữ được nhiều nút sống hơn ở Round 2.000 ($413$ vs $407$), dùng ít năng lượng radio hơn ($3.379,92\text{ J}$ vs $3.571,60\text{ J}$) và có mức phân tải đồng đều nhất trong cả ba cấu hình.
 
-## 4.5. Đánh giá chi phí thực nghiệm của AES-128-CCM-8 và minh họa ứng dụng ELQI
-
-### 4.5.1. Thực nghiệm chi phí bảo mật AES-128-CCM-8 (50 rounds)
+## 4.5. Đánh giá chi phí thực nghiệm của cơ chế mã hóa AES-128-CCM-8
 
 **Bảng 4.5** và **Hình 4.8** trình bày kết quả đối chứng có kiểm soát giữa `Plaintext` ($64\text{ B}$) và `AES-128-CCM-8` ($72\text{ B}$) trong 50 rounds ($25.000$ gói tin) trên mạng 500 nút dùng định tuyến `LB-ECMHR` và năng lượng nền chính thức $E_{basal} = 0,002\text{ J/node/round}$.
 
@@ -490,14 +595,74 @@ Từ **Bảng 4.5** và **Hình 4.8**, có thể rút ra ba kết luận định
 2. **Chi phí CPU mật mã không đáng kể:** Nhờ kiến trúc *End-to-End* (relay chuyển tiếp trong suốt không giải mã), tổng năng lượng CPU mật mã cho toàn bộ $25.000$ gói tin chỉ đạt **$0,3600\text{ mJ}$** ($\approx 0,00016\%$ tổng tiêu thụ năng lượng), nhỏ hơn tới $5$ bậc độ lớn so với chi phí phát sóng vô tuyến.
 3. **Độ trễ đầu-cuối tăng nhẹ và bảo toàn toàn vẹn:** Độ trễ trung bình tăng thêm **+$1,086\text{ ms}$ (+$8,89\%$)** lên $13,310\text{ ms}$, hoàn toàn nằm gọn trong biên độ cho phép của ứng dụng quan trắc môi trường chu kỳ 1 giờ/mẫu, trong khi giữ nguyên **PDR = $100,00\%$** và chặn $100\%$ gói tin giả mạo nhờ xác thực AAD 12-byte.
 
-### 4.5.2. Minh họa lớp ứng dụng: Bản đồ Chỉ số Chất lượng Sống ELQI trên 100 phân khu
+## 4.6. Đánh giá chất lượng thu thập dữ liệu môi trường, nội suy IDW và chỉ số ELQI
 
-Để minh họa đầu ra cuối cùng của chuỗi xử lý dữ liệu khi mạng duy trì được vùng phủ truyền thông đầy đủ trước mốc FND, **Hình 4.9** trình bày bản đồ Chỉ số Chất lượng Sống **ELQI** tại Round 192 (ngày thứ 8 mô phỏng) trên cấu hình chuẩn ($70 \times 70$ điểm nội suy IDW, trọng số EPI tại Bảng 2.3). *(Lưu ý: hình này được tạo từ kịch bản môi trường tại Round 192, thời điểm cả 500 nút dưới `LB-ECMHR` đều sống $100\%$ và giao gói đạt PDR $100\%$, phục vụ minh họa lớp ứng dụng).*
+### 4.6.1. Ảnh hưởng của giao thức định tuyến đến sản lượng mẫu theo loại cảm biến và vùng khoảng cách
 
-![Hình 4.9: Minh họa bản đồ Chỉ số Chất lượng Sống ELQI 100 phân khu](figures/hinh_4_7_elqi_100_zones_fixed.png)  
-*Hình 4.9. Minh họa lớp ứng dụng: Bản đồ Chỉ số Chất lượng Môi trường Sống ELQI trên 100 phân khu quản lý ($10 \times 10$ Zones, trọng số EPI) tái tạo tại Sink ở Round 192.*
+Sự suy giảm kết nối do *Energy Hole* tác động trực tiếp đến tính đầy đủ của 5 nhóm dữ liệu quan trắc thu nhận tại Sink. **Hình 4.9** phân tích sản lượng mẫu giao thành công trên từng loại cảm biến xuyên suốt toàn vòng đời ($0 \to \text{LND}$) và diễn biến tỷ lệ nhận tin theo 4 vùng khoảng cách địa lý dưới cấu hình chính thức ($E_{basal} = 0,002\text{ J/round}$).
 
-Qua **Hình 4.9**, điểm ELQI của 100 phân khu (`Z001`–`Z100`) dao động từ **$76,7$ đến $94,2$ điểm** (trung bình **$87,8$ điểm**), phân tách rõ $95/100$ phân khu đạt mức **Rất tốt ($\ge 80$)** và $5/100$ phân khu góc Đông Bắc (`Z068, Z069, Z077, Z078, Z079`) giảm xuống mức **Tốt ($65 - 79,9$)** do vùng công nghiệp bụi mịn $\text{PM}_{2.5}$ và nguồn nước suy giảm tại đó. Điều này minh họa trực quan giá trị ứng dụng của hạ tầng WSN bảo mật và cân bằng tải: chừng nào mạng chưa bị đứt gãy bởi *Energy Hole* (nhờ `LB-ECMHR` giữ trọn $100\%$ kết nối qua $1.000+$ giờ), trạm Sink liên tục dựng được bản đồ chất lượng sống đáng tin cậy trên toàn bộ $100/100$ phân khu quan trắc.
+![Hình 4.9: Ảnh hưởng của định tuyến đến thu thập dữ liệu môi trường theo loại cảm biến và cự ly](figures/hinh_4_2_network_env_impact.png)  
+*Hình 4.9. Ảnh hưởng của giao thức định tuyến đến thu thập dữ liệu môi trường (Seed 42, $E_0 = 20,0\text{ J}$, $R = 250\text{ m}$, $E_{basal} = 0,002\text{ J/round}$): (A) Tổng mẫu nhận toàn vòng đời trên 5 loại cảm biến; (B) PDR theo cự ly ở giai đoạn tích cực R1–1.000; (C) Suy giảm theo cự ly khi bước vào Energy Hole R1.001–2.000 và R2.001–LND.*
+
+Từ kết quả định lượng trên **Hình 4.9**, trong toàn bộ vòng đời ở Đồ thị (A), `LB-ECMHR` chuyển thành công tổng cộng **$589.784$ mẫu đo** (gồm Nhiệt độ $138.456$; Độ ẩm $109.361$; Bụi $\text{PM}_{2.5}$ $109.236$; Gió $116.680$; Chất lượng nước $116.051$ mẫu), cao hơn **+$7.128$ mẫu (+$1,22\%$)** so với `Minimum-Hop` ($582.656$ mẫu) — trong đó đặc biệt cải thiện ở nhóm độ ẩm (+$7.272$ mẫu) và chất lượng nước (+$6.082$ mẫu) vốn có mật độ nút phụ thuộc nhiều vào chuyển tiếp đa chặng ở vòng ngoài. Ở Đồ thị (B), trong $1.000$ rounds đầu tiên (*giai đoạn hoạt động tích cực*), `LB-ECMHR` giữ vững **PDR = $100,0\%$** trên tất cả 4 vùng địa lý với toàn bộ $500/500$ nút đều sống ($500.000$ mẫu thu được), trong khi `Minimum-Hop` tuy vẫn giữ PDR $\ge 99,98\%$ ở *các nút còn sống* nhưng thực tế đã mất $77$ nút chết nên chỉ thu được $475.923$ mẫu (hụt mất $24.077$ bản ghi không gian tại các nút đã chết). Sang Đồ thị (C), ở giai đoạn phân mảnh *Energy Hole* (Rounds $1.001 - 2.000$), các cảm biến vùng cận Sink ($< 300\text{ m}$) vẫn giữ được tỷ lệ gửi tin trực tiếp rất cao (**$99,30\%$** ở LB-ECMHR và $92,78\%$ ở Minimum-Hop), nhưng các vùng từ $300\text{ m}$ trở ra tụt mạnh xuống mức $8,97\% - 14,54\%$ và về $0,00\%$ ở giai đoạn hậu phân mảnh (sau Round $2.000$). Kết quả này cho thấy với Sink cố định, giá trị cốt lõi của định tuyến cân bằng tải nằm ở việc kéo dài tối đa thời gian thu thập đồng bộ trên toàn diện tích trước khi vòng 1-hop kiệt quệ.
+
+### 4.6.2. Tác động kép của định tuyến và AES-128-CCM-8 đến chỉ số ELQI và độ phủ quan trắc
+
+Nhằm kiểm chứng sự liên kết giữa bảo mật, định tuyến và khả năng duy trì bản đồ ELQI dài hạn, hệ thống chạy kịch bản tích hợp `2.500 rounds` khi bật đồng thời **`AES-128-CCM-8` ($72\text{ B}$)** và năng lượng nền **$0,002\text{ J/round}$** cho cả `Minimum-Hop` và `LB-ECMHR`. Kết quả được tổng hợp trong **Bảng 4.6** và trực quan hóa ở **Hình 4.10**.
+
+**Bảng 4.6.** Tổng hợp tác động của định tuyến và AES-128-CCM-8 đến chất lượng quan trắc ELQI qua 2.500 rounds ($E_{basal} = 0,002\text{ J/round}$)
+
+| Chỉ số đánh giá tích hợp (`2.500 rounds`, `72 B AES-CCM`) | Minimum-Hop + AES | LB-ECMHR + AES | Nhận xét tác động |
+| :--- | :---: | :---: | :--- |
+| **Vòng có nút chết đầu tiên (FND)** | Round $90$ | **Round $926$** | LB trì hoãn FND **gấp $10,29\times$** ngay cả khi bật AES |
+| **Vòng mất $50\%$ kết nối chức năng (`Func50`)** | Round $996$ | Round $981$ | Giảm $\sim 10\%$ so với Plaintext do $+8\text{ B}$ tag |
+| **Tổng mẫu đo hợp lệ thu được tại Sink** | $484.123$ gói | **$504.769$ gói** | LB thu thêm **+$20.646$ gói (+$4,26\%$)** không lỗi xác thực |
+| **Vòng cuối cùng còn $100/100$ phân khu đủ tin cậy** | Round $1.000$ | Round $975$ | Nhờ cửa sổ độ tươi 6h trước ngưỡng cắt |
+| **Vòng đầu tiên độ phủ tin cậy giảm $< 50\%$ bản đồ** | Round $1.025$ | Round $1.000$ | Suy giảm tập trung sau khi vành đai 1-hop cạn pin |
+| **Độ phủ tin cậy ở Round $1.025$–$1.075$** | $0,0\%$ (mù vùng ngoài) | **$8,0\% - 14,0\%$** | LB giữ thêm vùng trung tâm qua đỉnh ô nhiễm ngắn |
+
+![Hình 4.10: Tác động kép của định tuyến và AES-128-CCM-8 đến ELQI và độ phủ quan trắc](figures/hinh_4_3_elqi_routing_impact_way1.png)  
+*Hình 4.10. Đánh giá tác động của định tuyến và AES-128-CCM-8 (72 B, $E_{basal} = 0,002\text{ J/round}$) qua 2.500 rounds: (A) Điểm ELQI TB vùng tin cậy; (B–C) ELQI vùng gần (<400m) vs xa (>800m); (D) Tỷ lệ phân khu đạt chuẩn tin cậy ($C \ge 0,45$).*
+
+Quan sát **Bảng 4.6** và **Hình 4.10**, việc kích hoạt `AES-128-CCM-8` (tăng tải trọng truyền sóng $+12,5\%$) làm thời điểm `FND` dịch chuyển tỷ lệ thuận khoảng $10\% - 11\%$ từ Round $101$ về **Round $90$** ở `Minimum-Hop` và từ Round $1.026$ về **Round $926$** ở `LB-ECMHR`. Trong toàn bộ $\sim 975$ rounds đầu tiên (**Hình 4.10(A–C)**), điểm ELQI trung bình vùng gần Sink ($< 400\text{ m}$) và vùng xa Sink ($> 800\text{ m}$) cùng dao động đồng bộ trong khoảng $72 - 89$ điểm theo diễn biến ngày–đêm và đợt ô nhiễm định kỳ, không có sai lệch đo lường do rớt gói. Tại **Hình 4.10(D)**, sau mốc $975$ rounds, vì toàn bộ 26 nút 1-hop của `LB-ECMHR` được san tải đồng đều nên chúng đồng loạt bước qua ngưỡng cắt dự phòng quanh Round $981 - 1.000$, khiến tỷ lệ phân khu đủ tin cậy rơi qua ngưỡng $50\%$ tại Round $1.000$ (nhưng vẫn giữ được $8\% - 14\%$ vùng trung tâm thêm $75$ rounds so với cú rơi thẳng về $0\%$ tại Round $1.025$ của `Minimum-Hop`), đồng thời thu được tổng cộng nhiều hơn **+$20.646$ mẫu đo xác thực** ($504.769$ vs $484.123$ mẫu).
+
+### 4.6.3. Kết quả nội suy không gian IDW 5 thông số môi trường và chuỗi thời gian 8 ngày tại Sink
+
+Trên kịch bản quan trắc kéo dài `192 rounds` ($8\text{ ngày mô phỏng}$ liên tục, bật `LB-ECMHR + AES-128-CCM-8` và $E_{basal} = 0,002\text{ J/round}$), toàn bộ $96.000$ gói tin sinh ra đều vượt qua xác thực mật mã và đến Sink thành công (**PDR = $100,0\%$**, $0$ lỗi `CRYPTO_AUTH_FAILED`, tiêu thụ $649,56\text{ J}$ radio và $192,00\text{ J}$ basal). **Hình 4.11** trình bày 5 bản đồ nhiệt nội suy không gian IDW ($p = 2$, lưới $70 \times 70$) tại thời điểm Round $192$, còn **Hình 4.12** theo dõi chuỗi thời gian $192$ giờ của cả 5 chỉ số thu nhận tại Sink.
+
+![Hình 4.11: Bản đồ nhiệt nội suy không gian IDW 5 chỉ số môi trường tại Sink](figures/hinh_4_5_env_5_heatmaps.png)  
+*Hình 4.11. Kết quả nội suy không gian IDW trên lưới 70×70 cho 5 thông số môi trường (Nhiệt độ, Độ ẩm, PM2.5, Gió, Chất lượng nước) tại Round 192 trên cấu hình 0,002 J/round.*
+
+Qua **Hình 4.11**, thuật toán IDW tái hiện rõ nét cấu trúc không gian của khu vực $2.000 \times 2.000\text{ m}$ tại Round 192:
+- **Nhiệt độ** dao động từ **$26,86^\circ\text{C}$ đến $32,39^\circ\text{C}$** (trung bình **$29,20^\circ\text{C}$**), nổi bật vùng đảo nhiệt đô thị phía Đông Nam $(1400, 660)$ và vùng mát hơn tại công viên cây xanh Tây Bắc $(800, 1500)$.
+- **Độ ẩm** phân bố nghịch chiều trong khoảng **$62,78\% - 82,23\%$** (trung bình **$70,41\%$**), đạt cực đại ở vùng cây xanh mặt nước phía Bắc.
+- **Bụi mịn $\text{PM}_{2.5}$** đạt đỉnh cục bộ **$73,84\,\mu\text{g/m}^3$** (tối thiểu $16,95$, trung bình $34,48\,\mu\text{g/m}^3$) ngay tại tâm khu công nghiệp phía Đông Bắc $(1560, 1360)$ và vệt giao thông phía Tây Nam.
+- **Tốc độ gió** nằm trong dải **$1,17 - 3,60\text{ m/s}$** (trung bình **$2,62\text{ m/s}$**), phản ánh vùng khuất gió cục bộ gần trung tâm đô thị.
+- **Chất lượng nguồn nước** đạt trung bình **$71,94$ điểm** nhưng sụt giảm mạnh xuống tới **$23,11$ điểm** (tối đa $89,14$) tại hai điểm xả thải công nghiệp ở phía Bắc bản đồ.
+
+![Hình 4.12: Chuỗi thời gian 5 chỉ số môi trường thu nhận tại Sink qua 192 giờ](figures/hinh_4_9_env_5_timeseries.png)  
+*Hình 4.12. Biến thiên chuỗi thời gian thực tế của 5 thông số môi trường thu nhận tại Sink qua 192 giờ (8 ngày liên tục, kèm dải phân vị P10–P90 toàn mạng).*
+
+Quan sát **Hình 4.12**, chuỗi dữ liệu thu nhận tại Sink thể hiện trọn vẹn tính chân thực của mô hình chuỗi thời gian không gian – thời gian: giá trị trung bình nhiệt độ dao động nhịp nhàng theo chu kỳ ngày–đêm $24\text{ giờ}$ từ **$25,08^\circ\text{C}$** (02:00 sáng) lên **$34,20^\circ\text{C}$** (14:00 chiều), ngược pha chặt chẽ với độ ẩm ($59,67\% - 79,17\%$) và song hành với chu kỳ gió ($1,50 - 4,06\text{ m/s}$); nồng độ $\text{PM}_{2.5}$ ghi nhận hai xung giao thông sáng/chiều rõ rệt kết hợp đợt ô nhiễm giữa tuần khiến mức trung bình toàn mạng chạm đỉnh **$47,07\,\mu\text{g/m}^3$** quanh ngày thứ 3 – thứ 4 (dải phân vị $P_{90}$ vượt $75\,\mu\text{g/m}^3$), còn chất lượng nước giữ quanh **$69,49 - 70,68$ điểm** với độ trải rộng $P_{10} - P_{90}$ ổn định ($42 - 88$ điểm), chứng minh quá trình $\text{AR}(1)$ ($\rho = 0,72$) loại bỏ hiện tượng giật cục phi vật lý giữa các round liên tiếp.
+
+### 4.6.4. Bản đồ ELQI 100 phân khu, xu hướng suy giảm tuần $\Delta\text{ELQI}$ và độ tin cậy dữ liệu
+
+Từ 5 lớp bản đồ thành phần trên cấu hình chuẩn `0,002 J/round`, hệ thống tổng hợp theo bộ trọng số EPI (Bảng 2.4) để dựng đồng thời **bản đồ ELQI** (**Hình 4.13**), **bản đồ xu hướng suy giảm tuần $\Delta\text{ELQI}$** (**Hình 4.14**) và **bản đồ độ tin cậy dữ liệu nội suy** (**Hình 4.15**) trên toàn bộ 100 phân khu quản lý (`Z001`–`Z100`) tại Round 192.
+
+![Hình 4.13: Bản đồ Chỉ số Chất lượng Sống ELQI 100 phân khu tại Round 192](figures/hinh_4_7_elqi_100_zones_fixed.png)  
+*Hình 4.13. Bản đồ Chỉ số Chất lượng Môi trường Sống ELQI trên 100 phân khu (10×10 Zones, trọng số EPI) tái tạo tại Sink ở Round 192.*
+
+Kết quả trên **Hình 4.13** cho thấy điểm ELQI toàn vùng tại Round 192 dao động từ **$76,74$ đến $94,25$ điểm** với giá trị trung bình đạt **$87,81$ điểm**. Ánh xạ theo 5 ngưỡng phân loại chuẩn (Bảng 2.5), có đúng **$95/100$ phân khu** đạt hạng **Rất tốt ($\ge 80$, màu xanh đậm)** và **$5/100$ phân khu** xếp mức **Tốt ($65 - 79,9$, màu xanh nhạt)** gồm `Z068` ($79,9$), `Z069` ($78,7$), `Z077` ($78,7$), `Z078` ($76,7$) và `Z079` ($78,5$), khu trú chính xác tại góc Đông Bắc nơi giao thoa giữa điểm nóng bụi mịn $\text{PM}_{2.5}$ khu công nghiệp và vùng suy giảm nguồn nước phía Bắc.
+
+![Hình 4.14: Bản đồ xu hướng suy giảm chất lượng môi trường ΔELQI trên 100 phân khu](figures/hinh_4_6_degradation_map_fixed.png)  
+*Hình 4.14. Bản đồ xu hướng suy giảm chất lượng môi trường ΔELQI trên 100 phân khu tại Round 192 (so sánh với 7 ngày trước - Round 24, lookback = 168 rounds).*
+
+Đối chiếu lịch sử cách đúng 1 tuần tại **Hình 4.14** ($\text{ELQI}(192) - \text{ELQI}(24)$), giá trị $\Delta\text{ELQI}$ trên toàn bộ $100/100$ phân khu chỉ biến thiên nhẹ từ **$-0,69$ đến $+1,46$ điểm** do khác biệt nhiễu ngẫu nhiên $\text{AR}(1)$ tại cùng pha giờ trong ngày (`00:00` của ngày thứ 8 so với ngày thứ 1), không xuất hiện lỗi biên hay báo động giả (`WARNING`/`CRITICAL` chỉ kích hoạt khi $\Delta\text{ELQI} \le -8,0$ hoặc $-15,0$ điểm).
+
+![Hình 4.15: Bản đồ mức độ tin cậy dữ liệu nội suy Confidence Map 100 phân khu](figures/hinh_4_8_confidence_map_fixed.png)  
+*Hình 4.15. Bản đồ mức độ tin cậy dữ liệu nội suy (Confidence Map 10×10 Zones) trên 100 phân khu tại Round 192.*
+
+Cuối cùng, **Hình 4.15** kiểm chứng tính vững chắc thống kê của các ước lượng ELQI nêu trên: chỉ số độ tin cậy dữ liệu trên toàn bộ $100/100$ phân khu đạt từ **$79,2\%$ đến $94,2\%$** (trung bình **$88,3\%$**, $0$ phân khu bị gắn cờ `DATA Alert`), vượt xa ngưỡng cảnh báo thiếu dữ liệu $45\%$. Trong đó các ô trung tâm có nhiều cảm biến trong bán kính hỗ trợ $450\text{ m}$ đạt $90\% - 94\%$, còn các ô góc rìa vẫn giữ mức $79\% - 85\%$. Sự kết hợp giữa **Hình 4.13**, **Hình 4.14** và **Hình 4.15** khẳng định hoàn chỉnh giá trị ứng dụng của hệ thống: chừng nào hạ tầng WSN dùng `LB-ECMHR` và `AES-128-CCM-8` còn duy trì vùng phủ toàn mạng (trong gần $1.000\text{ giờ}$ hoạt động), trạm Sink luôn tạo lập được bản đồ chất lượng sống ELQI xác thực, kịp thời và có độ tin cậy cao trên toàn vùng đô thị.
 
 ---
 
@@ -505,11 +670,12 @@ Qua **Hình 4.9**, điểm ELQI của 100 phân khu (`Z001`–`Z100`) dao độn
 
 ## 5.1. Kết luận khoa học
 
-Nghiên cứu đã hoàn thành việc thiết kế, hiệu chỉnh mô hình năng lượng nền thực tế ($E_{basal} = 0,002\text{ J/nút/round}$), kiểm chứng tự động (`81/81 pytest passed`) và thực thi bộ thực nghiệm đối chứng tinh gọn đánh giá giao thức định tuyến **LB-ECMHR** cùng cơ chế bảo mật nhẹ **AES-128-CCM-8** trên WSN 500 nút. Ba kết luận chính được rút ra từ số liệu thực chứng gồm:
+Nghiên cứu đã hoàn thành việc thiết kế, hiệu chỉnh mô hình năng lượng nền thực tế ($E_{basal} = 0,002\text{ J/nút/round}$), kiểm chứng tự động (`81/81 pytest passed`) và thực thi bộ thực nghiệm đối chứng tinh gọn đánh giá giao thức định tuyến **LB-ECMHR**, cơ chế bảo mật nhẹ **AES-128-CCM-8** và chuỗi xử lý dữ liệu môi trường **IDW/ELQI** trên WSN 500 nút. Bốn kết luận chính được rút ra từ số liệu thực chứng gồm:
 
 1. **LB-ECMHR cải thiện mạnh mẽ độ bền giai đoạn hoạt động tích cực và cân bằng tải vùng 1-hop:** Trên cấu hình chuẩn (`Seed 42`), **LB-ECMHR** trì hoãn nút chết đầu tiên (**FND**) từ Round $101$ lên Round **$1.026$** (**gấp $10,16\times$**), giữ nguyên $500/500$ nút sống và $100\%$ lịch quan trắc trong $1.000$ round đầu, đồng thời giảm đỉnh tải 1-hop xuống **-$52,4\%$** ($44.633$ vs $93.778$ gói) và giảm hệ số biến thiên tải trên tập cố định 26 nút 1-hop xuống **-$39,8\%$** ($0,5719$ vs $0,9506$). Thí nghiệm kiểm chứng 3 seeds (`42, 101, 2024`) xác nhận xu hướng trì hoãn FND vượt trội ($815,0 \pm 182,7$ vs $102,7 \pm 1,5$), đồng thời bóc tách **EC-only** chứng minh cơ chế cân bằng tải + detour mang lại mức giảm thêm **-$22,7\%$ Peak Load** và **-$21,0\%$ $CV_{1\text{-hop}}$** so với việc chỉ bảo vệ ngưỡng năng lượng.
 2. **Vai trò chi phối của năng lượng nền và giới hạn vật lý Sink tĩnh ở cuối vòng đời:** Dưới mô hình có $E_{basal} = 0,002\text{ J/round}$, các cột mốc muộn như **HND** ($8.231$ vs $8.132$), **TND** ($9.093$ vs $9.089$) và **LND** ($9.926$ vs $9.872$) hội tụ gần nhau giữa hai thuật toán vì phần lớn nút vùng ngoài sau khi bị cô lập đều cạn pin theo tốc độ nền đồng nhất ($64\% - 66\%$ tổng ngân sách năng lượng). Tương tự, **LB-ECMHR không xóa bỏ hoàn toàn hiện tượng Energy Hole** khi trạm Sink đứng yên tại tâm, mà phân tán đều tải qua vành đai 1-hop khiến thời điểm cắt ngưỡng chung (`Func50`) xảy ra tập trung quanh Round $1.090$.
 3. **AES-128-CCM-8 đầu-cuối khả thi cao cho WSN quan trắc môi trường:** Việc gắn thẻ xác thực 8 bytes và AAD 12 bytes bảo đảm **PDR = $100,00\%$** ($0$ lỗi giải mã/xác thực), chi phí CPU mật mã chỉ $0,3600\text{ mJ}$ cho $25.000$ gói ($\sim 0,00016\%$ tổng năng lượng), mức tăng tổng năng lượng là **+$9,38\%$** (+$12,50\%$ riêng radio) và độ trễ đầu-cuối tăng **+$1,086\text{ ms}$ (+$8,89\%$)**.
+4. **Hiệu năng mạng quyết định trực tiếp chất lượng nội suy không gian IDW và độ tin cậy bản đồ ELQI:** Trong $192$ giờ quan trắc (`LB-ECMHR + AES-128-CCM-8`, $E_{basal} = 0,002\text{ J/round}$), toàn bộ $96.000$ gói đều về Sink không lỗi xác thực, giúp tái tạo chính xác 5 lớp bản đồ IDW $70 \times 70$ và 100 phân khu ELQI (trung bình $87,81$ điểm, độ tin cậy $79,2\% - 94,2\%$, phát hiện đúng 5 phân khu `Tốt` quanh cụm công nghiệp Đông Bắc). Trên cửa sổ `2.500 rounds`, `LB-ECMHR + AES` thu được $504.769$ mẫu hợp lệ (**+$4,26\%$** so với `Minimum-Hop + AES`), trì hoãn `FND` từ Round $90$ lên **Round $926$ ($10,29\times$)** và bảo toàn vùng phủ tin cậy trung tâm $8\% - 14\%$ thêm $75$ rounds qua mốc phân mảnh `Round 1.000`.
 
 ## 5.2. Hạn chế của nghiên cứu và hướng phát triển tiếp theo
 

@@ -10,11 +10,11 @@
 3. **Lỗi đánh máy & format:** Sửa các lỗi chính tả (mục **B.2**), xóa toàn bộ **caption hình bị lặp 2 lần**, đổi *"4.3 Kết quả dự kiến"* $\to$ *"4.3 Kết quả thực nghiệm và thảo luận"*, chuẩn hóa font Times New Roman 13pt, giãn dòng 1.5, bấm `Ctrl + A` $\to$ `F9` cập nhật Mục lục & Danh mục hình/bảng.
 4. **Chuyển Bảng tham số hệ thống sang đầu Chương 4 (Mục 4.1):** Xóa tiểu mục 2.2.3 ở Chương 2; dán **Bảng 4.1** kèm đoạn thuyết minh ở mục **B.3** vào đầu Chương 4.
 5. **Xóa hẳn Mục 3.6 (Giao diện Streamlit):** Xóa tiểu mục 3.6 và toàn bộ ảnh chụp màn hình dashboard/UI. Dùng bộ hình Matplotlib 300 DPI (`hinh_3_2_topology_500_nodes.png`, `hinh_3_3_route_sensor_10.png`) thay thế ảnh Topology và Route.
-6. **Chèn trọn bộ 8 nhóm biểu đồ cốt lõi + trích dẫn & thảo luận:** Chèn đủ **Hình 4.1 – Hình 4.8** (`lean_fig1`..`lean_fig8`) và 1 hình minh họa ELQI (`hinh_4_7_elqi_100_zones_fixed.png`); mỗi hình và bảng đều được trích dẫn trong văn bản kèm ít nhất 1 đoạn phân tích định lượng (xu hướng, số liệu, nguyên nhân, ý nghĩa).
+6. **Chèn trọn bộ 8 nhóm biểu đồ cốt lõi + phân hệ môi trường (Hình 4.1 – Hình 4.15) kèm trích dẫn & thảo luận:** Chèn đủ **Hình 4.1 – Hình 4.8** (`lean_fig1`..`lean_fig8`) và bộ **7 hình môi trường đồng bộ `0,002 J` (`Hình 4.9 – Hình 4.15`: `hinh_4_2`, `hinh_4_3`, `hinh_4_5`, `hinh_4_9`, `hinh_4_7`, `hinh_4_6`, `hinh_4_8`)**; mỗi hình và bảng đều được trích dẫn trong văn bản kèm ít nhất 1 đoạn phân tích định lượng (xu hướng, số liệu, nguyên nhân, ý nghĩa).
 
 ---
 
-## PHẦN A. DANH MỤC HÌNH MATPLOTLIB 300 DPI CHUẨN ĐỂ CHÈN VÀO WORD
+## PHẦN A. DANH MỤC HÌNH MATPLOTLIB 300 DPI CHUẨN ĐỂ CHÈN VÀO WORD (20 HÌNH)
 
 | Hình trong báo cáo | File ảnh (300 DPI) | Vai trò |
 | :--- | :--- | :--- |
@@ -31,7 +31,13 @@
 | **Hình 4.6** | `docs/figures/lean_fig6_energy_hole.png` | Phân tích Energy Hole theo khoảng cách tới Sink (cùng round & mốc) |
 | **Hình 4.7** | `docs/figures/lean_fig7_relay_load_balancing.png` | Cân bằng tải relay: 1-hop load, Peak Load & CV (`MH` vs `EC-only` vs `LB`) |
 | **Hình 4.8** | `docs/figures/lean_fig8_aes_ccm_overhead.png` | Chi phí bảo mật AES-128-CCM-8 vs Plaintext (50 rounds) |
-| **Hình 4.9** | `docs/figures/hinh_4_7_elqi_100_zones_fixed.png` | Minh họa lớp ứng dụng: Bản đồ ELQI 100 phân khu tại Round 192 |
+| **Hình 4.9** | `docs/figures/hinh_4_2_network_env_impact.png` | Ảnh hưởng định tuyến đến thu thập dữ liệu 5 cảm biến & PDR theo cự ly |
+| **Hình 4.10** | `docs/figures/hinh_4_3_elqi_routing_impact_way1.png` | Tác động kép của định tuyến và AES-128-CCM-8 đến ELQI & độ phủ tin cậy (2.500r) |
+| **Hình 4.11** | `docs/figures/hinh_4_5_env_5_heatmaps.png` | Bản đồ nhiệt nội suy không gian IDW ($70 \times 70$) 5 thông số tại Round 192 |
+| **Hình 4.12** | `docs/figures/hinh_4_9_env_5_timeseries.png` | Chuỗi thời gian 192 giờ (8 ngày) 5 chỉ số môi trường tại Sink |
+| **Hình 4.13** | `docs/figures/hinh_4_7_elqi_100_zones_fixed.png` | Bản đồ Chỉ số Chất lượng Sống ELQI 100 phân khu tại Round 192 |
+| **Hình 4.14** | `docs/figures/hinh_4_6_degradation_map_fixed.png` | Bản đồ xu hướng suy giảm chất lượng môi trường $\Delta\text{ELQI}$ 100 phân khu |
+| **Hình 4.15** | `docs/figures/hinh_4_8_confidence_map_fixed.png` | Bản đồ mức độ tin cậy dữ liệu nội suy (Confidence Map) 100 phân khu |
 
 ---
 
@@ -101,4 +107,18 @@ Sao chép trực tiếp **Bảng 4.1** và đoạn thuyết minh từ Mục 4.1 
 - **Total Energy:** `200,39 J` $\to$ `219,19 J` (**+$9,38\%$**)
 - **Avg E2E Delay:** `12,224 ms` $\to$ `13,310 ms` (**+$1,086 ms / +$8,89\%$**)
 
-*(Toàn bộ các đoạn phân tích chi tiết cho từng hình **Hình 4.1 – Hình 4.9** và từng bảng **Bảng 4.1 – Bảng 4.5** đã được viết hoàn chỉnh theo đúng văn phong học thuật trong [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md), sẵn sàng sao chép trực tiếp sang file Word).*
+#### Bảng 4.6. Tác động tích hợp `Định tuyến + AES-128-CCM-8` đến ELQI (`2.500 rounds`, $E_{basal} = 0,002\text{ J/r}$)
+- **FND:** `MH + AES = Round 90` | **`LB + AES = Round 926`** (**gấp $10,29\times$**)
+- **Func50:** `MH + AES = Round 996` | `LB + AES = Round 981`
+- **Tổng mẫu hợp lệ thu được tại Sink:** `MH + AES = 484.123` | **`LB + AES = 504.769`** (**+$20.646$ / +$4,26\%$**)
+- **Vòng cuối còn 100/100 phân khu tin cậy / Vòng đầu $< 50\%$:** `MH + AES = R1000 / R1025` | `LB + AES = R975 / R1000` (giữ thêm $8\% - 14\%$ vùng trung tâm tại `R1025–1075` trước khi rơi về `0%`)
+
+---
+
+### B.5. Nội dung bổ sung chi tiết cho Phân hệ Môi trường (dán từ [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md))
+
+- **Mục 2.5 – 2.6 (Chương 2):** Bổ sung đầy đủ công thức sinh dữ liệu không gian–thời gian (`AR(1)` $\rho = 0,72$, $24\text{ rounds/ngày}$), thuật toán nội suy **IDW** ($p=2$, lưới $70 \times 70$), cơ chế lọc tươi 6 rounds, **Bảng 2.3** (5 cảm biến), công thức chuẩn hóa tuyến tính từng đoạn tạo sub-index $I_k$, công thức tổng hợp **ELQI** kèm trọng số **EPI** (**Bảng 2.4**), 5 mức phân loại ELQI (**Bảng 2.5**), công thức độ tin cậy $C(z,t)$ và ngưỡng cảnh báo $\Delta\text{ELQI}$ (`-8,0` / `-15,0`).
+- **Mục 3.4 (Chương 3):** Bổ sung **3.4.1** (luồng xử lý 8 bước gắn với Hình 3.4) và **3.4.2** (kịch bản chu kỳ ngày–đêm, đợt ô nhiễm giữa tuần và luồng RNG độc lập theo ngày `env_seed`).
+- **Mục 4.6 (Chương 4):** Thay mục minh họa cũ bằng 4 tiểu mục đầy đủ (**4.6.1 – 4.6.4**), **Bảng 4.6** và trọn bộ **7 hình Hình 4.9 – Hình 4.15** đồng bộ hoàn toàn trên `outputs/lean_research/env_supplement_metrics.json`.
+
+*(Toàn bộ các đoạn phân tích chi tiết cho từng hình **Hình 4.1 – Hình 4.15** và từng bảng **Bảng 4.1 – Bảng 4.6** đã được viết hoàn chỉnh theo đúng văn phong học thuật trong [BAO_CAO_DO_AN_HOAN_CHINH.md](BAO_CAO_DO_AN_HOAN_CHINH.md), sẵn sàng sao chép trực tiếp sang file Word).*
