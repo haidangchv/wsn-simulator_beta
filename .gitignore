@@ -23,6 +23,7 @@ Thumbs.db
 outputs/
 results/
 logs/
+checkpoints/
 
 # Temporary
 *.tmp
