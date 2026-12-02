@@ -349,6 +349,7 @@ def run_spatial_and_sensor_type_impact(base_cfg: dict) -> dict:
         sim = make_sim(base_cfg, alg, env_enabled=False, crypto_enabled=False)
         sx, sy = sim.network.sink.x, sim.network.sink.y
         sensor_band = {s.node_id: dist_band(np.hypot(s.x - sx, s.y - sy)) for s in sim.network.sensors}
+        band_nodes_count = Counter(sensor_band.values())
         sensor_type_map = {s.node_id: s.sensor_type for s in sim.network.sensors}
 
         type_total_deliv = Counter()
@@ -400,13 +401,15 @@ def run_spatial_and_sensor_type_impact(base_cfg: dict) -> dict:
             "fnd_round": m["fnd_round"],
             "lnd_round": m["lnd_round"],
             "delivered_packets": int(m["delivered_packets"]),
+            "band_nodes_count": [int(band_nodes_count[b]) for b in range(4)],
             "type_total_deliv": {st: int(type_total_deliv[st]) for st in sensor_types_order},
             "type_r2000_deliv": {st: int(type_r2000_deliv[st]) for st in sensor_types_order},
             "band_pdr_r1_1000": [round(100.0 * band_deliv_p1[b] / max(1, band_gen_p1[b]), 2) for b in range(4)],
+            "band_sched_r1_1000": [round(100.0 * band_deliv_p1[b] / max(1, band_nodes_count[b] * 1000), 2) for b in range(4)],
             "band_pdr_r1001_2000": [round(100.0 * band_deliv_p2[b] / max(1, band_gen_p2[b]), 2) for b in range(4)],
             "band_pdr_r2001_lnd": [round(100.0 * band_deliv_p3[b] / max(1, band_gen_p3[b]), 2) for b in range(4)],
         }
-        print(f"  [{alg}] LND={m['lnd_round']} | Delivered={m['delivered_packets']} | P1_PDR={results[key]['band_pdr_r1_1000']} | P2_PDR={results[key]['band_pdr_r1001_2000']}", flush=True)
+        print(f"  [{alg}] LND={m['lnd_round']} | Delivered={m['delivered_packets']} | P1_Sched={results[key]['band_sched_r1_1000']} | P2_PDR={results[key]['band_pdr_r1001_2000']}", flush=True)
 
     # Verify exact consistency with main_comparison_seed42.json
     main_cmp = json.loads((OUT_DIR / "main_comparison_seed42.json").read_text(encoding="utf-8"))
@@ -432,16 +435,20 @@ def run_spatial_and_sensor_type_impact(base_cfg: dict) -> dict:
 
     band_labels = ["<300m\n(Cận Sink)", "300-600m\n(Trung tâm)", "600-1000m\n(Ngoại vi)", ">1000m\n(Vùng biên)"]
     xb = np.arange(4)
-    axes[1].bar(xb - w / 2, results["mh"]["band_pdr_r1_1000"], width=w, color="#dc2626", alpha=0.85, label="Minimum-Hop (R1-1000)")
-    axes[1].bar(xb + w / 2, results["lb"]["band_pdr_r1_1000"], width=w, color="#2563eb", alpha=0.88, label="LB-ECMHR (R1-1000)")
+    mh_sched = results["mh"]["band_sched_r1_1000"]
+    lb_sched = results["lb"]["band_sched_r1_1000"]
+    axes[1].bar(xb - w / 2, mh_sched, width=w, color="#dc2626", alpha=0.85, label="Minimum-Hop (R1-1000)")
+    axes[1].bar(xb + w / 2, lb_sched, width=w, color="#2563eb", alpha=0.88, label="LB-ECMHR (R1-1000)")
     for i in range(4):
-        axes[1].text(i - w / 2 - 0.03, results["mh"]["band_pdr_r1_1000"][i] + 1.2, f"{results['mh']['band_pdr_r1_1000'][i]:.1f}%", ha="center", fontsize=6.8, color="#991b1b", fontweight="bold")
-        axes[1].text(i + w / 2 + 0.03, results["lb"]["band_pdr_r1_1000"][i] + 5.2, f"{results['lb']['band_pdr_r1_1000'][i]:.1f}%", ha="center", fontsize=6.8, color="#1e40af", fontweight="bold")
+        mh_y = mh_sched[i] + 1.5
+        lb_y = lb_sched[i] + (5.2 if abs(lb_sched[i] - mh_sched[i]) < 4.5 else 1.5)
+        axes[1].text(i - w / 2 - 0.02, mh_y, f"{mh_sched[i]:.1f}%", ha="center", fontsize=7.4, color="#991b1b", fontweight="bold")
+        axes[1].text(i + w / 2 + 0.02, lb_y, f"{lb_sched[i]:.1f}%", ha="center", fontsize=7.4, color="#1e40af", fontweight="bold")
     axes[1].set_xticks(xb)
     axes[1].set_xticklabels(band_labels, fontsize=8.8)
-    axes[1].set_ylabel("Tỷ lệ nhận tin PDR trên nút sống (%)", fontsize=9.5)
+    axes[1].set_ylabel("Tỷ lệ đáp ứng lịch quan trắc (%)", fontsize=9.5)
     axes[1].set_ylim(0, 118)
-    axes[1].set_title("(B) Độ phủ theo khoảng cách giai đoạn tích cực\n(Round 1 - Round 1.000)", fontsize=10.5, fontweight="bold")
+    axes[1].set_title("(B) Tỷ lệ đáp ứng lịch quan trắc theo cự ly\n(Round 1 - Round 1.000, tính cả nút chết)", fontsize=10.3, fontweight="bold")
     axes[1].grid(axis="y", linestyle=":", alpha=0.5)
     axes[1].legend(loc="lower right", fontsize=8.2)
 
