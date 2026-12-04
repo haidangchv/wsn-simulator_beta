@@ -94,13 +94,13 @@ def run_192r_env_analysis(base_cfg: dict) -> dict:
     assert m192["pdr"] == 1.0
 
     # --- Fig 4.5: 5 IDW Spatial Heatmaps at Round 192 ---
-    fig, axes = plt.subplots(2, 3, figsize=(15.5, 9.8))
+    fig, axes = plt.subplots(2, 3, figsize=(17.5, 10.6))
     panels = [
-        ("temperature", "Nhiệt độ không khí (°C)", "RdYlBu_r", (20, 40), "°C"),
-        ("humidity", "Độ ẩm tương đối (%)", "YlGnBu", (30, 95), "%"),
-        ("pm25", "Nồng độ bụi mịn PM2.5 (µg/m³)", "YlOrRd", (10, 120), "µg/m³"),
+        ("temperature", "Nhiệt độ (°C)", "RdYlBu_r", (20, 40), "°C"),
+        ("humidity", "Độ ẩm (%)", "YlGnBu", (30, 95), "%"),
+        ("pm25", "Bụi mịn PM2.5 (µg/m³)", "YlOrRd", (10, 120), "µg/m³"),
         ("wind", "Tốc độ gió (m/s)", "Purples", (0.5, 7.0), "m/s"),
-        ("water_quality", "Chất lượng nguồn nước (Điểm 0-100)", "Blues", (30, 95), "Điểm"),
+        ("water_quality", "Chất lượng nước", "Blues", (30, 95), "Điểm"),
     ]
 
     env_stats = {}
@@ -109,12 +109,14 @@ def run_192r_env_analysis(base_cfg: dict) -> dict:
         snap = analyzer.latest_sensor_snapshot(sim.environment_collector, 192, stype)
         gx, gy, gz = create_idw_grid(snap, 2000, 2000, resolution=70, power=2.0)
         im = ax.imshow(gz, extent=[0, 2000, 0, 2000], origin="lower", cmap=cmap, vmin=vmin, vmax=vmax, aspect="equal")
-        ax.scatter([1000], [1000], marker="*", s=160, color="#ef4444", edgecolor="black", lw=0.8, zorder=5)
-        ax.set_title(title, fontsize=11, fontweight="bold")
-        ax.set_xlabel("Tọa độ X (m)", fontsize=9.5)
-        ax.set_ylabel("Tọa độ Y (m)", fontsize=9.5)
+        ax.scatter([1000], [1000], marker="*", s=220, color="#ef4444", edgecolor="black", lw=0.9, zorder=5)
+        ax.set_title(title, fontsize=14, fontweight="bold")
+        ax.set_xlabel("X (m)", fontsize=12.5)
+        ax.set_ylabel("Y (m)", fontsize=12.5)
+        ax.tick_params(labelsize=11)
         cbar = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-        cbar.set_label(unit, fontsize=9)
+        cbar.set_label(unit, fontsize=12)
+        cbar.ax.tick_params(labelsize=11)
         env_stats[stype] = {
             "min": round(float(np.nanmin(gz)), 2),
             "max": round(float(np.nanmax(gz)), 2),
@@ -124,39 +126,34 @@ def run_192r_env_analysis(base_cfg: dict) -> dict:
     ax_info = axes[1][2]
     ax_info.axis("off")
     summary_box = (
-        "CẤU HÌNH NỘI SUY 5 CHỈ SỐ MÔI TRƯỜNG\n"
-        "-----------------------------------------\n"
-        "- Thuật toán nội suy: IDW (p = 2, lưới 70x70)\n"
-        "- Quy mô mạng: 500 cảm biến (100 nút/loại)\n"
-        "- Bán kính R = 250 m | Hỗ trợ tin cậy: 450 m\n"
-        "- E0 = 20,0 J | E_basal = 0,002 J/round\n"
-        "- Bảo mật: AES-128-CCM-8 (0 lỗi xác thực)\n"
-        "- Chu kỳ: 1 giờ/round (24 round/ngày)\n"
-        "- Sink (ngôi sao đỏ): tâm (1000 m, 1000 m)\n"
-        "- Trọng số ELQI (EPI): Nhiệt độ 44,4%, PM2.5\n"
-        "  25,2%, Nước 13,3%, Gió 9,0%, Độ ẩm 8,1%"
+        "THÔNG SỐ NỘI SUY IDW\n\n"
+        "- Lưới 70×70 (p = 2)\n"
+        "- 500 nút | R = 250 m\n"
+        "- E0 = 20 J | E_basal = 0,002 J/r\n"
+        "- AES-128-CCM-8 (0 lỗi)\n"
+        "- Sink (sao đỏ): (1000, 1000)"
     )
     ax_info.text(
-        0.04, 0.5, summary_box, va="center", ha="left", fontsize=9.4,
-        bbox=dict(boxstyle="round,pad=0.75", facecolor="#f8fafc", edgecolor="#94a3b8", lw=1.2)
+        0.08, 0.5, summary_box, va="center", ha="left", fontsize=13.0, linespacing=1.45,
+        bbox=dict(boxstyle="round,pad=0.8", facecolor="#f8fafc", edgecolor="#94a3b8", lw=1.3)
     )
     fig.suptitle(
-        "BẢN ĐỒ NỘI SUY KHÔNG GIAN IDW 5 CHỈ SỐ MÔI TRƯỜNG TẠI SINK (ROUND 192 - CẤU HÌNH 0,002 J)",
-        fontsize=12.6, fontweight="bold", y=0.99
+        "BẢN ĐỒ NỘI SUY KHÔNG GIAN IDW 5 CHỈ SỐ MÔI TRƯỜNG (ROUND 192)",
+        fontsize=15.5, fontweight="bold", y=0.995
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "hinh_4_5_env_5_heatmaps.png", bbox_inches="tight")
     plt.close(fig)
 
     # --- Fig 4.9: 192-hour Environmental Time Series at Sink ---
     df_rec = sim.environment_collector.received_dataframe()
-    fig, axes = plt.subplots(2, 3, figsize=(15.5, 9.2))
+    fig, axes = plt.subplots(2, 3, figsize=(17.5, 10.6))
     ts_panels = [
-        ("temperature", "Nhiệt độ không khí (°C)", "#ea580c", "°C"),
-        ("humidity", "Độ ẩm tương đối (%)", "#0284c7", "%"),
-        ("pm25", "Nồng độ bụi mịn PM2.5 (µg/m³)", "#dc2626", "µg/m³"),
+        ("temperature", "Nhiệt độ (°C)", "#ea580c", "°C"),
+        ("humidity", "Độ ẩm (%)", "#0284c7", "%"),
+        ("pm25", "Bụi mịn PM2.5 (µg/m³)", "#dc2626", "µg/m³"),
         ("wind", "Tốc độ gió (m/s)", "#7c3aed", "m/s"),
-        ("water_quality", "Chất lượng nguồn nước (Điểm 0-100)", "#059669", "Điểm"),
+        ("water_quality", "Chất lượng nước", "#059669", "Điểm"),
     ]
     r_axis = np.arange(1, 193)
     ts_stats = {}
@@ -167,13 +164,14 @@ def run_192r_env_analysis(base_cfg: dict) -> dict:
         mean_s = grp.mean().reindex(r_axis)
         p10 = grp.quantile(0.10).reindex(r_axis)
         p90 = grp.quantile(0.90).reindex(r_axis)
-        ax.fill_between(r_axis, p10, p90, color=col, alpha=0.16, label="Khoảng P10-P90 toàn mạng")
-        ax.plot(r_axis, mean_s, color=col, lw=1.8, label="Trung bình tại Sink")
-        ax.set_title(title, fontsize=11, fontweight="bold")
-        ax.set_xlabel("Round mô phỏng (1 Round = 1 Giờ)", fontsize=9.5)
-        ax.set_ylabel(unit, fontsize=9.5)
+        ax.fill_between(r_axis, p10, p90, color=col, alpha=0.16, label="P10–P90")
+        ax.plot(r_axis, mean_s, color=col, lw=2.3, label="TB Sink")
+        ax.set_title(title, fontsize=14, fontweight="bold")
+        ax.set_xlabel("Round (giờ)", fontsize=12.5)
+        ax.set_ylabel(unit, fontsize=12.5)
+        ax.tick_params(labelsize=11)
         ax.grid(True, linestyle=":", alpha=0.5)
-        ax.legend(loc="best", fontsize=8.5)
+        ax.legend(loc="best", fontsize=11)
         ts_stats[stype] = {
             "hourly_mean_min": round(float(mean_s.min()), 2),
             "hourly_mean_max": round(float(mean_s.max()), 2),
@@ -183,27 +181,22 @@ def run_192r_env_analysis(base_cfg: dict) -> dict:
     ax_note = axes[1][2]
     ax_note.axis("off")
     note_txt = (
-        "ĐẶC TÍNH CHUỖI THỜI GIAN MÔI TRƯỜNG (8 NGÀY)\n"
-        "----------------------------------------------\n"
-        "- Thời gian quan sát: 192 rounds (8 ngày liên tục)\n"
-        "- Chu kỳ ngày-đêm 24h: Nhiệt độ đạt đỉnh ~14h,\n"
-        "  độ ẩm biến thiên ngược pha với nhiệt độ.\n"
-        "- Đỉnh giao thông: PM2.5 tăng lúc 08h & 18h,\n"
-        "  cộng hưởng đợt ô nhiễm giữa tuần (ngày 3-4).\n"
-        "- Quá trình AR(1) (ρ = 0,72): Chuyển tiếp vật lý\n"
-        "  mượt mà giữa các giờ kế tiếp.\n"
-        "- Mạng & Bảo mật: PDR = 100%, AES-128-CCM-8,\n"
-        "  năng lượng nền E_basal = 0,002 J/nút/round."
+        "ĐẶC TÍNH CHUỖI 8 NGÀY\n\n"
+        "- 192 rounds (1 round = 1 giờ)\n"
+        "- Chu kỳ ngày–đêm 24h\n"
+        "- Đỉnh PM2.5: 08h, 18h & ngày 3–4\n"
+        "- Mô hình AR(1), ρ = 0,72\n"
+        "- PDR = 100% | AES-128-CCM-8"
     )
     ax_note.text(
-        0.04, 0.5, note_txt, va="center", ha="left", fontsize=9.3,
-        bbox=dict(boxstyle="round,pad=0.75", facecolor="#f8fafc", edgecolor="#94a3b8", lw=1.2)
+        0.08, 0.5, note_txt, va="center", ha="left", fontsize=13.0, linespacing=1.45,
+        bbox=dict(boxstyle="round,pad=0.8", facecolor="#f8fafc", edgecolor="#94a3b8", lw=1.3)
     )
     fig.suptitle(
-        "CHUỖI THỜI GIAN 5 CHỈ SỐ MÔI TRƯỜNG THU NHẬN TẠI SINK (192 ROUNDS = 8 NGÀY)",
-        fontsize=12.8, fontweight="bold", y=0.99
+        "CHUỖI THỜI GIAN 5 CHỈ SỐ MÔI TRƯỜNG TẠI SINK (192 GIỜ)",
+        fontsize=15.5, fontweight="bold", y=0.995
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "hinh_4_9_env_5_timeseries.png", bbox_inches="tight")
     plt.close(fig)
 
@@ -416,63 +409,72 @@ def run_spatial_and_sensor_type_impact(base_cfg: dict) -> dict:
     assert results["mh"]["delivered_packets"] == main_cmp["full_lifecycle_seed42"]["minimum_hop"]["delivered_packets"]
     assert results["lb"]["delivered_packets"] == main_cmp["full_lifecycle_seed42"]["lb_ecmhr"]["delivered_packets"]
 
-    # Plot Fig 4.2 (3 panels)
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+    plot_fig_4_2(results)
+    print(f"  Done full-lifecycle spatial env impact in {time.time()-t0:.1f}s", flush=True)
+    return results
+
+
+def plot_fig_4_2(results: dict) -> None:
+    sensor_types_order = ["temperature", "humidity", "pm25", "wind", "water_quality"]
+    st_labels = ["Nhiệt độ", "Độ ẩm", "PM2.5", "Gió", "Nước"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(18.5, 6.2))
     x = np.arange(len(sensor_types_order))
     w = 0.36
     mh_tot = [results["mh"]["type_total_deliv"][st] for st in sensor_types_order]
     lb_tot = [results["lb"]["type_total_deliv"][st] for st in sensor_types_order]
 
-    b1 = axes[0].bar(x - w / 2, mh_tot, width=w, color="#dc2626", alpha=0.85, label="Minimum-Hop")
-    b2 = axes[0].bar(x + w / 2, lb_tot, width=w, color="#2563eb", alpha=0.88, label="LB-ECMHR")
+    axes[0].bar(x - w / 2, mh_tot, width=w, color="#dc2626", alpha=0.88, label="MH")
+    axes[0].bar(x + w / 2, lb_tot, width=w, color="#2563eb", alpha=0.90, label="LB-ECMHR")
     axes[0].set_xticks(x)
-    axes[0].set_xticklabels(st_labels, fontsize=9)
-    axes[0].set_ylabel("Tổng số mẫu nhận toàn vòng đời (gói)", fontsize=9.5)
+    axes[0].set_xticklabels(st_labels, fontsize=11.5)
+    axes[0].set_ylabel("Số gói nhận", fontsize=13)
+    axes[0].tick_params(axis="y", labelsize=11.5)
     axes[0].set_ylim(0, max(mh_tot + lb_tot) * 1.18)
-    axes[0].set_title("(A) Tổng mẫu nhận toàn vòng đời (0 - LND)\n(589.784 LB vs 582.656 MH)", fontsize=10.5, fontweight="bold")
+    axes[0].set_title("(A) Mẫu nhận toàn vòng đời", fontsize=14, fontweight="bold")
     axes[0].grid(axis="y", linestyle=":", alpha=0.5)
-    axes[0].legend(loc="lower right", fontsize=8.5)
+    axes[0].legend(loc="lower right", fontsize=11)
 
-    band_labels = ["<300m\n(Cận Sink)", "300-600m\n(Trung tâm)", "600-1000m\n(Ngoại vi)", ">1000m\n(Vùng biên)"]
+    band_labels = ["<300m", "300–600m", "600–1000m", ">1000m"]
     xb = np.arange(4)
     mh_sched = results["mh"]["band_sched_r1_1000"]
     lb_sched = results["lb"]["band_sched_r1_1000"]
-    axes[1].bar(xb - w / 2, mh_sched, width=w, color="#dc2626", alpha=0.85, label="Minimum-Hop (R1-1000)")
-    axes[1].bar(xb + w / 2, lb_sched, width=w, color="#2563eb", alpha=0.88, label="LB-ECMHR (R1-1000)")
+    axes[1].bar(xb - w / 2, mh_sched, width=w, color="#dc2626", alpha=0.88, label="MH")
+    axes[1].bar(xb + w / 2, lb_sched, width=w, color="#2563eb", alpha=0.90, label="LB-ECMHR")
     for i in range(4):
-        mh_y = mh_sched[i] + 1.5
-        lb_y = lb_sched[i] + (5.2 if abs(lb_sched[i] - mh_sched[i]) < 4.5 else 1.5)
-        axes[1].text(i - w / 2 - 0.02, mh_y, f"{mh_sched[i]:.1f}%", ha="center", fontsize=7.4, color="#991b1b", fontweight="bold")
-        axes[1].text(i + w / 2 + 0.02, lb_y, f"{lb_sched[i]:.1f}%", ha="center", fontsize=7.4, color="#1e40af", fontweight="bold")
+        mh_y = mh_sched[i] + 1.8
+        lb_y = lb_sched[i] + (6.8 if abs(lb_sched[i] - mh_sched[i]) < 5.0 else 1.8)
+        axes[1].text(i - w / 2 - 0.02, mh_y, f"{mh_sched[i]:.1f}%", ha="center", fontsize=10.2, color="#991b1b", fontweight="bold")
+        axes[1].text(i + w / 2 + 0.02, lb_y, f"{lb_sched[i]:.1f}%", ha="center", fontsize=10.2, color="#1e40af", fontweight="bold")
     axes[1].set_xticks(xb)
-    axes[1].set_xticklabels(band_labels, fontsize=8.8)
-    axes[1].set_ylabel("Tỷ lệ đáp ứng lịch quan trắc (%)", fontsize=9.5)
-    axes[1].set_ylim(0, 118)
-    axes[1].set_title("(B) Tỷ lệ đáp ứng lịch quan trắc theo cự ly\n(Round 1 - Round 1.000, tính cả nút chết)", fontsize=10.3, fontweight="bold")
+    axes[1].set_xticklabels(band_labels, fontsize=11.5)
+    axes[1].set_ylabel("Đáp ứng lịch (%)", fontsize=13)
+    axes[1].tick_params(axis="y", labelsize=11.5)
+    axes[1].set_ylim(0, 120)
+    axes[1].set_title("(B) Đáp ứng lịch (R1–1.000)", fontsize=14, fontweight="bold")
     axes[1].grid(axis="y", linestyle=":", alpha=0.5)
-    axes[1].legend(loc="lower right", fontsize=8.2)
+    axes[1].legend(loc="lower right", fontsize=11)
 
-    axes[2].plot(xb, results["mh"]["band_pdr_r1001_2000"], color="#dc2626", marker="o", lw=2.2, linestyle="--", label="MH: Giai đoạn phân mảnh (R1001-2000)")
-    axes[2].plot(xb, results["lb"]["band_pdr_r1001_2000"], color="#2563eb", marker="^", lw=2.2, label="LB: Giai đoạn phân mảnh (R1001-2000)")
-    axes[2].plot(xb, results["mh"]["band_pdr_r2001_lnd"], color="#991b1b", marker="s", lw=1.4, linestyle=":", label="MH: Hậu phân mảnh (R2001-LND)")
-    axes[2].plot(xb, results["lb"]["band_pdr_r2001_lnd"], color="#1e40af", marker="d", lw=1.4, linestyle=":", label="LB: Hậu phân mảnh (R2001-LND)")
+    axes[2].plot(xb, results["mh"]["band_pdr_r1001_2000"], color="#dc2626", marker="o", ms=7, lw=2.5, linestyle="--", label="MH (R1k–2k)")
+    axes[2].plot(xb, results["lb"]["band_pdr_r1001_2000"], color="#2563eb", marker="^", ms=7, lw=2.5, label="LB (R1k–2k)")
+    axes[2].plot(xb, results["mh"]["band_pdr_r2001_lnd"], color="#991b1b", marker="s", ms=6, lw=1.8, linestyle=":", label="MH (>R2k)")
+    axes[2].plot(xb, results["lb"]["band_pdr_r2001_lnd"], color="#1e40af", marker="d", ms=6, lw=1.8, linestyle=":", label="LB (>R2k)")
     axes[2].set_xticks(xb)
-    axes[2].set_xticklabels(band_labels, fontsize=8.8)
-    axes[2].set_ylabel("Tỷ lệ nhận tin tại Sink (%)", fontsize=9.5)
-    axes[2].set_ylim(-4, 108)
-    axes[2].set_title("(C) Suy giảm theo vùng khi vào Energy Hole\n(Round 1.001-2.000 & R2.001-LND)", fontsize=10.5, fontweight="bold")
+    axes[2].set_xticklabels(band_labels, fontsize=11.5)
+    axes[2].set_ylabel("PDR tại Sink (%)", fontsize=13)
+    axes[2].tick_params(axis="y", labelsize=11.5)
+    axes[2].set_ylim(-5, 110)
+    axes[2].set_title("(C) PDR khi vào Energy Hole", fontsize=14, fontweight="bold")
     axes[2].grid(True, linestyle=":", alpha=0.5)
-    axes[2].legend(loc="upper right", fontsize=7.8)
+    axes[2].legend(loc="upper right", fontsize=10.5)
 
     fig.suptitle(
-        "ẢNH HƯỞNG CỦA ĐỊNH TUYẾN ĐẾN THU THẬP DỮ LIỆU MÔI TRƯỜNG (E0 = 20 J, R = 250 m, E_basal = 0,002 J/r)",
-        fontsize=12.4, fontweight="bold", y=1.02
+        "ẢNH HƯỞNG ĐỊNH TUYẾN ĐẾN THU THẬP DỮ LIỆU MÔI TRƯỜNG",
+        fontsize=15.5, fontweight="bold", y=0.995
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(FIG_DIR / "hinh_4_2_network_env_impact.png", bbox_inches="tight")
     plt.close(fig)
-    print(f"  Done full-lifecycle spatial env impact in {time.time()-t0:.1f}s", flush=True)
-    return results
 
 
 # ==============================================================================
@@ -542,63 +544,67 @@ def run_elqi_2500r_impact(base_cfg: dict) -> dict:
         print(f"  [{alg} + AES] 2500r in {time.time()-ts:.1f}s | FND={m['fnd_round']} Func50={m['functional_50_round']} Deliv={m['delivered_packets']}", flush=True)
 
     # Plot 2x2 Fig 4.3
-    fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.6))
+    fig, axes = plt.subplots(2, 2, figsize=(16.2, 10.6))
     r_mh = np.array(runs["mh"]["rounds"])
     r_lb = np.array(runs["lb"]["rounds"])
 
     ax = axes[0][0]
-    ax.plot(r_mh, runs["mh"]["mean_elqi_all"], color="#dc2626", lw=1.9, label="Minimum-Hop (ELQI TB vùng tin cậy)")
-    ax.plot(r_lb, runs["lb"]["mean_elqi_all"], color="#2563eb", lw=2.0, label="LB-ECMHR (ELQI TB vùng tin cậy)")
-    ax.set_title("(A) Điểm ELQI trung bình các phân khu đạt độ tin cậy", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Round mô phỏng (1 Round = 1 Giờ)")
-    ax.set_ylabel("Chỉ số ELQI (0 - 100)")
+    ax.plot(r_mh, runs["mh"]["mean_elqi_all"], color="#dc2626", lw=2.4, label="MH")
+    ax.plot(r_lb, runs["lb"]["mean_elqi_all"], color="#2563eb", lw=2.5, label="LB-ECMHR")
+    ax.set_title("(A) ELQI trung bình vùng tin cậy", fontsize=14, fontweight="bold")
+    ax.set_xlabel("Round", fontsize=13)
+    ax.set_ylabel("ELQI", fontsize=13)
+    ax.tick_params(labelsize=11.5)
     ax.set_ylim(55, 96)
     ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower right", fontsize=8.8)
+    ax.legend(loc="lower right", fontsize=11.5)
 
     ax = axes[0][1]
-    ax.plot(r_mh, runs["mh"]["mean_elqi_near"], color="#dc2626", lw=1.9, linestyle="--", label="MH: Vùng gần Sink (<400m)")
-    ax.plot(r_mh, runs["mh"]["mean_elqi_far"], color="#6d28d9", lw=2.0, label="MH: Vùng xa Sink (>800m)")
+    ax.plot(r_mh, runs["mh"]["mean_elqi_near"], color="#dc2626", lw=2.3, linestyle="--", label="Gần (<400m)")
+    ax.plot(r_mh, runs["mh"]["mean_elqi_far"], color="#6d28d9", lw=2.4, label="Xa (>800m)")
     if runs["mh"]["fnd_round"]:
-        ax.axvline(runs["mh"]["fnd_round"], color="#ef4444", linestyle=":", lw=1.4, label=f"FND MH+AES (Round {runs['mh']['fnd_round']})")
-    ax.set_title("(B) Minimum-Hop: ELQI vùng gần Sink và vùng xa Sink", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Round mô phỏng (1 Round = 1 Giờ)")
-    ax.set_ylabel("Chỉ số ELQI (0 - 100)")
+        ax.axvline(runs["mh"]["fnd_round"], color="#ef4444", linestyle=":", lw=1.8, label=f"FND={runs['mh']['fnd_round']}")
+    ax.set_title("(B) Minimum-Hop: Gần vs Xa Sink", fontsize=14, fontweight="bold")
+    ax.set_xlabel("Round", fontsize=13)
+    ax.set_ylabel("ELQI", fontsize=13)
+    ax.tick_params(labelsize=11.5)
     ax.set_ylim(55, 96)
     ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower right", fontsize=8.8)
+    ax.legend(loc="lower right", fontsize=11.5)
 
     ax = axes[1][0]
-    ax.plot(r_lb, runs["lb"]["mean_elqi_near"], color="#2563eb", lw=1.9, linestyle="--", label="LB-ECMHR: Vùng gần Sink (<400m)")
-    ax.plot(r_lb, runs["lb"]["mean_elqi_far"], color="#d97706", lw=2.0, label="LB-ECMHR: Vùng xa Sink (>800m)")
+    ax.plot(r_lb, runs["lb"]["mean_elqi_near"], color="#2563eb", lw=2.3, linestyle="--", label="Gần (<400m)")
+    ax.plot(r_lb, runs["lb"]["mean_elqi_far"], color="#d97706", lw=2.4, label="Xa (>800m)")
     if runs["lb"]["fnd_round"]:
-        ax.axvline(runs["lb"]["fnd_round"], color="#2563eb", linestyle=":", lw=1.4, label=f"FND LB+AES (Round {runs['lb']['fnd_round']})")
-    ax.set_title("(C) LB-ECMHR: ELQI vùng gần Sink và vùng xa Sink", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Round mô phỏng (1 Round = 1 Giờ)")
-    ax.set_ylabel("Chỉ số ELQI (0 - 100)")
+        ax.axvline(runs["lb"]["fnd_round"], color="#2563eb", linestyle=":", lw=1.8, label=f"FND={runs['lb']['fnd_round']}")
+    ax.set_title("(C) LB-ECMHR: Gần vs Xa Sink", fontsize=14, fontweight="bold")
+    ax.set_xlabel("Round", fontsize=13)
+    ax.set_ylabel("ELQI", fontsize=13)
+    ax.tick_params(labelsize=11.5)
     ax.set_ylim(55, 96)
     ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower right", fontsize=8.8)
+    ax.legend(loc="lower right", fontsize=11.5)
 
     ax = axes[1][1]
     mh_cov = np.array(runs["mh"]["confident_zone_pct"])
     lb_cov = np.array(runs["lb"]["confident_zone_pct"])
-    ax.plot(r_mh, mh_cov, color="#dc2626", lw=2.2, linestyle="--", label="Minimum-Hop (% Zone đủ tin cậy)")
-    ax.plot(r_lb, lb_cov, color="#2563eb", lw=2.4, label="LB-ECMHR (% Zone đủ tin cậy)")
-    ax.fill_between(r_lb, mh_cov, lb_cov, where=(lb_cov >= mh_cov), color="#bfdbfe", alpha=0.45, label="LB-ECMHR phủ cao hơn MH")
-    ax.axhline(50.0, color="#64748b", linestyle=":", lw=1.1, label="Ngưỡng 50% diện tích bản đồ")
-    ax.set_title("(D) Tỷ lệ phân khu đạt chuẩn tin cậy tính ELQI (Conf >= 45%)", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Round mô phỏng (1 Round = 1 Giờ)")
-    ax.set_ylabel("Tỷ lệ Zone đạt chuẩn (%)")
+    ax.plot(r_mh, mh_cov, color="#dc2626", lw=2.5, linestyle="--", label="MH")
+    ax.plot(r_lb, lb_cov, color="#2563eb", lw=2.6, label="LB-ECMHR")
+    ax.fill_between(r_lb, mh_cov, lb_cov, where=(lb_cov >= mh_cov), color="#bfdbfe", alpha=0.45)
+    ax.axhline(50.0, color="#64748b", linestyle=":", lw=1.5, label="Ngưỡng 50%")
+    ax.set_title("(D) Phân khu đạt chuẩn tin cậy", fontsize=14, fontweight="bold")
+    ax.set_xlabel("Round", fontsize=13)
+    ax.set_ylabel("Phân khu tin cậy (%)", fontsize=13)
+    ax.tick_params(labelsize=11.5)
     ax.set_ylim(-5, 108)
     ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="upper right", fontsize=8.4)
+    ax.legend(loc="upper right", fontsize=11.5)
 
     fig.suptitle(
-        "TÁC ĐỘNG CỦA ĐỊNH TUYẾN VÀ AES-128-CCM-8 ĐẾN CHỈ SỐ ELQI & ĐỘ PHỦ (2.500 ROUNDS, E_basal = 0,002 J/r)",
-        fontsize=12.4, fontweight="bold", y=0.99
+        "TÁC ĐỘNG CỦA ĐỊNH TUYẾN VÀ AES-128-CCM-8 ĐẾN ELQI (2.500 ROUNDS)",
+        fontsize=15.5, fontweight="bold", y=0.995
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(FIG_DIR / "hinh_4_3_elqi_routing_impact_way1.png", bbox_inches="tight")
     plt.close(fig)
 
